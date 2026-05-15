@@ -1,0 +1,31 @@
+# ABOUTME: Dependabot update policy for GitHub Actions and package ecosystems used by the template.
+# ABOUTME: Keeps pinned workflow actions current without giving up immutable action references.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      javascript:
+        patterns:
+          - "*"
+
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns:
+          - "*"

@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.vite
+.bun
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+.env
+.env.*
+!.env.example

@@ -1,0 +1,540 @@
+/* ABOUTME: Defines Tailwind, shadcn/ui, and app design-system theme tokens. */
+/* ABOUTME: Keeps global styling centralized before product screens are added. */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: block;
+  font-weight: 300 700;
+  src: url("/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: block;
+  font-weight: 300 700;
+  src: url("/fonts/space-grotesk-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url("/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url("/fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url("/fonts/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url("/fonts/ibm-plex-mono-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme inline {
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-utility: "IBM Plex Mono", monospace;
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-utility);
+
+  /* Product tokens resolve from :root / .dark so one theme toggle updates every utility. */
+  --color-canvas: var(--canvas);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-card: var(--surface-card);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  /* Brand blue: royal cobalt in light; brighter read in dark (same hue ~264). */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-border: var(--brand-soft-border);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-tooltip-surface: var(--tooltip-surface);
+  --color-tooltip-on-surface: var(--tooltip-on-surface);
+  --color-tooltip-border: var(--tooltip-border);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-pill: 9999px;
+  --shadow-soft: var(--shadow-soft-base);
+  --shadow-card: var(--shadow-card-base);
+  --shadow-glow: var(--shadow-glow-base);
+}
+
+:root {
+  /* Product palette (light) — mirrored in .dark for class-based theme switching. */
+  --canvas: #fbfbfa;
+  --surface-1: #ffffff;
+  --surface-2: #f4f3f1;
+  --surface-card: #ffffff;
+  --ink: #232326;
+  --ink-soft: #8f8f94;
+  --ink-muted: #b3b3b7;
+  --line-soft: #e7e5e1;
+  --line-strong: #d5d2cc;
+  --brand: #2238cc;
+  --brand-hover: #3a52e0;
+  --brand-active: #0f22b0;
+  --brand-soft: #eceffd;
+  --brand-soft-border: #bec8fa;
+  --success: #197a55;
+  --success-bg: #edf8f2;
+  --warning: #9a6818;
+  --warning-bg: #fff6e8;
+  --danger: #b42318;
+  --danger-bg: #fff0ef;
+  /* Floating hints: high-contrast inverse in light; light surface on dark UI. */
+  --tooltip-surface: #232326;
+  --tooltip-on-surface: #fafafa;
+  --tooltip-border: rgba(255, 255, 255, 0.12);
+  --shadow-soft-base: 0 1px 2px rgba(35, 35, 38, 0.04), 0 8px 20px rgba(35, 35, 38, 0.04);
+  --shadow-card-base: 0 1px 2px rgba(35, 35, 38, 0.05), 0 18px 48px rgba(35, 35, 38, 0.07);
+  --shadow-glow-base: 0 0 0 1px rgba(34, 56, 204, 0.2), 0 16px 44px rgba(34, 56, 204, 0.16);
+
+  --radius: 0.5rem;
+  --background: #fbfbfa;
+  --foreground: #232326;
+  --card: #ffffff;
+  --card-foreground: #232326;
+  --popover: #ffffff;
+  --popover-foreground: #232326;
+  --primary: #0a0a0b;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f3f1;
+  --secondary-foreground: #232326;
+  --muted: #f4f3f1;
+  --muted-foreground: #8f8f94;
+  --accent: #eceffd;
+  --accent-foreground: #2238cc;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #e7e5e1;
+  --input: #d5d2cc;
+  --ring: rgba(34, 56, 204, 0.26);
+  /* Glassmorphism sidebar - translucent so canvas textures bleed through */
+  --sidebar: rgba(251, 251, 250, 0.72);
+  --sidebar-foreground: #232326;
+  --sidebar-primary: #2238cc;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(35, 35, 38, 0.08);
+  --sidebar-accent-foreground: #232326;
+  --sidebar-border: rgba(231, 229, 225, 0.6);
+  --sidebar-ring: rgba(34, 56, 204, 0.28);
+}
+
+.dark {
+  /* Product palette (dark) — cool neutral base, same brand hue family as light. */
+  --canvas: #0e0f14;
+  --surface-1: #14151c;
+  --surface-2: #1c1d28;
+  --surface-card: #1c1d28;
+  --ink: #e8e8ed;
+  --ink-soft: #8e8ea0;
+  --ink-muted: #52526a;
+  --line-soft: #252536;
+  --line-strong: #2e2e45;
+  --brand: #5a72f0;
+  --brand-hover: #6e85f5;
+  --brand-active: #4560e8;
+  --brand-soft: #14193e;
+  --brand-soft-border: #252d6b;
+  --success: #34c98a;
+  --success-bg: #0d2820;
+  --warning: #f0b429;
+  --warning-bg: #26200d;
+  --danger: #f56565;
+  --danger-bg: #2a1010;
+  --tooltip-surface: #eef0f6;
+  --tooltip-on-surface: #0e0f14;
+  --tooltip-border: rgba(14, 15, 20, 0.14);
+  --shadow-soft-base: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.28);
+  --shadow-card-base: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.35);
+  --shadow-glow-base: 0 0 0 1px rgba(90, 114, 240, 0.35), 0 16px 44px rgba(0, 0, 0, 0.45);
+
+  /* shadcn semantic tokens aligned with the product dark palette */
+  --background: #0e0f14;
+  --foreground: #e8e8ed;
+  --card: #1c1d28;
+  --card-foreground: #e8e8ed;
+  --popover: #14151c;
+  --popover-foreground: #e8e8ed;
+  --primary: #e8e8ed;
+  --primary-foreground: #0e0f14;
+  --secondary: #1c1d28;
+  --secondary-foreground: #e8e8ed;
+  --muted: #1c1d28;
+  --muted-foreground: #8e8ea0;
+  --accent: #14193e;
+  --accent-foreground: #6e85f5;
+  --destructive: #f56565;
+  --destructive-foreground: #ffffff;
+  --border: #252536;
+  --input: #2e2e45;
+  --ring: rgba(90, 114, 240, 0.35);
+  --sidebar: rgba(14, 15, 20, 0.82);
+  --sidebar-foreground: #e8e8ed;
+  --sidebar-primary: #5a72f0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #e8e8ed;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: rgba(90, 114, 240, 0.42);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-padding-top: 56px;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-body antialiased;
+    margin: 0;
+    min-width: 320px;
+  }
+}
+
+@layer utilities {
+  .surface-card {
+    @apply rounded-lg border border-white/70 bg-white/70 shadow-card backdrop-blur-xl;
+  }
+
+  .dark .surface-card {
+    border-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(20, 21, 28, 0.75);
+  }
+
+  .surface-soft {
+    @apply rounded-lg border border-line-soft bg-surface-2/70 backdrop-blur-md;
+  }
+
+  .dark .surface-soft {
+    background-color: color-mix(in oklab, var(--surface-2) 72%, transparent);
+  }
+
+  .glass-panel {
+    @apply rounded-lg border border-white/70 bg-white/68 shadow-soft backdrop-blur-xl;
+  }
+
+  .dark .glass-panel {
+    border-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(20, 21, 28, 0.72);
+  }
+
+  .glass-bar {
+    @apply border-b border-white/40 shadow-soft;
+    background-color: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(32px) saturate(160%);
+    -webkit-backdrop-filter: blur(32px) saturate(160%);
+  }
+
+  .dark .glass-bar {
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+    background-color: rgba(14, 15, 20, 0.6);
+  }
+
+  /* Glassmorphism sidebar panel - used on the <aside> directly */
+  .sidebar-glass {
+    background-color: rgba(251, 251, 250, 0.72);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-right: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+      4px 0 32px rgba(35, 35, 38, 0.06),
+      inset -1px 0 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .dark .sidebar-glass {
+    background-color: rgba(14, 15, 20, 0.82);
+    border-right-color: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      4px 0 32px rgba(0, 0, 0, 0.45),
+      inset -1px 0 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Sidebar overlay backdrop for floating mode */
+  .sidebar-overlay {
+    @apply fixed inset-0 z-30;
+    background: rgba(35, 35, 38, 0.15);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  .dark .sidebar-overlay {
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-5 py-2.5 font-body text-[14px] font-medium text-white transition-all duration-160 cursor-pointer select-none;
+    box-shadow: 0 1px 3px rgba(34, 56, 204, 0.28);
+    outline: none;
+  }
+
+  .dark .btn-primary {
+    box-shadow: 0 1px 3px rgba(90, 114, 240, 0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    @apply bg-brand-hover;
+    box-shadow: 0 8px 24px rgba(34, 56, 204, 0.32);
+  }
+
+  .dark .btn-primary:hover {
+    box-shadow: 0 8px 24px rgba(90, 114, 240, 0.38);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+    @apply bg-brand-active;
+    box-shadow: 0 1px 3px rgba(34, 56, 204, 0.28);
+  }
+
+  .dark .btn-primary:active {
+    box-shadow: 0 1px 3px rgba(90, 114, 240, 0.35);
+  }
+
+  .btn-primary:focus-visible {
+    box-shadow:
+      0 0 0 4px rgba(34, 56, 204, 0.22),
+      0 8px 24px rgba(34, 56, 204, 0.32);
+  }
+
+  .dark .btn-primary:focus-visible {
+    box-shadow:
+      0 0 0 4px rgba(90, 114, 240, 0.28),
+      0 8px 24px rgba(90, 114, 240, 0.38);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line-soft bg-white/70 px-5 py-2.5 font-body text-[14px] font-medium text-ink transition-all duration-160 cursor-pointer select-none shadow-soft outline-none backdrop-blur-md;
+  }
+
+  .dark .btn-secondary {
+    border-color: var(--line-soft);
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-1px);
+    border-color: #d5d2cc;
+    background-color: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 8px 20px rgba(35, 35, 38, 0.07);
+  }
+
+  .dark .btn-secondary:hover {
+    border-color: var(--line-strong);
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary:focus-visible {
+    box-shadow: 0 0 0 4px rgba(34, 56, 204, 0.2);
+  }
+
+  .dark .btn-secondary:focus-visible {
+    box-shadow: 0 0 0 4px rgba(90, 114, 240, 0.26);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-2.5 font-body text-[14px] font-medium text-ink transition-all duration-160 cursor-pointer select-none outline-none;
+  }
+
+  .btn-ghost:hover {
+    @apply bg-surface-2 text-ink;
+  }
+
+  .btn-ghost:focus-visible {
+    box-shadow: 0 0 0 4px rgba(34, 56, 204, 0.2);
+  }
+
+  .dark .btn-ghost:focus-visible {
+    box-shadow: 0 0 0 4px rgba(90, 114, 240, 0.26);
+  }
+
+  /* Layer on any .btn-* for nav/header (compact) or hero CTA (large) */
+  .btn-as-sm {
+    @apply gap-1 py-1.5 px-3.5 text-[13px];
+  }
+
+  .btn-as-lg {
+    @apply gap-1.5 py-3 px-8 text-[15px] font-semibold;
+  }
+
+  .input-brand {
+    @apply h-12 w-full rounded-md border border-line-soft bg-white/70 px-3.5 text-ink placeholder:text-ink-muted font-body text-[15px] outline-none transition-all duration-120 backdrop-blur-md;
+  }
+
+  .dark .input-brand {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .input-brand:focus {
+    @apply border-brand;
+    box-shadow: 0 0 0 4px rgba(34, 56, 204, 0.18);
+  }
+
+  .dark .input-brand:focus {
+    box-shadow: 0 0 0 4px rgba(90, 114, 240, 0.28);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-line-soft bg-white/70 px-3 py-1.5 font-utility text-[12px] font-medium uppercase tracking-[0.08em] text-ink-soft backdrop-blur-md;
+  }
+
+  .dark .chip {
+    border-color: var(--line-soft);
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .chip-active {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-brand-soft-border bg-brand-soft px-3 py-1.5 font-utility text-[12px] font-medium uppercase tracking-[0.08em] text-brand;
+  }
+}

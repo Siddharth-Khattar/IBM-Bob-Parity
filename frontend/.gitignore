@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.vite
+.bun
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

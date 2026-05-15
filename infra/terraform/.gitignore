@@ -1,0 +1,16 @@
+# Local state — never commit, never share.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Concrete tfvars hold secrets. Only the *.example template should ever land in git.
+terraform.tfvars
+*.tfvars.secrets
+
+# Override files used for ad-hoc local experiments.
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json

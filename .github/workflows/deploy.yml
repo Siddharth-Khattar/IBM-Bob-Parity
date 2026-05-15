@@ -1,0 +1,244 @@
+# ABOUTME: Deploy pipeline. Pushes images to Artifact Registry and rolls Cloud Run.
+# ABOUTME: Auth is via Workload Identity Federation (OIDC). No JSON keys.
+
+name: deploy
+
+on:
+  workflow_run:
+    workflows: ["ci"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+# Required GitHub repo variables (set after `terraform apply`):
+#   GCP_PROJECT_ID         — e.g. your-gcp-project-id
+#   GCP_REGION             — e.g. europe-west3
+#   APP_NAME               — matches infra/terraform var.app_name (default: parity)
+#   WIF_PROVIDER           — terraform output workload_identity_provider
+#   WIF_SERVICE_ACCOUNT    — terraform output service_account_email
+#   AR_REPO                — terraform output artifact_registry_repo
+#   DB_INSTANCE_CONNECTION_NAME — terraform output db_instance_connection_name
+# Optional GitHub repo variables:
+#   FRONTEND_ORIGIN        — custom frontend origin; defaults to deployed frontend URL
+# Required GitHub repo secrets:
+#   none (DB password lives in Secret Manager, not GHA secrets)
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  PROJECT_ID:    ${{ vars.GCP_PROJECT_ID }}
+  REGION:        ${{ vars.GCP_REGION }}
+  APP_NAME:      ${{ vars.APP_NAME }}
+  AR_REPO:       ${{ vars.AR_REPO }}
+  DB_INSTANCE_CONNECTION_NAME: ${{ vars.DB_INSTANCE_CONNECTION_NAME }}
+  FRONTEND_ORIGIN: ${{ vars.FRONTEND_ORIGIN }}
+  WIF_PROVIDER:  ${{ vars.WIF_PROVIDER }}
+  WIF_SERVICE_ACCOUNT: ${{ vars.WIF_SERVICE_ACCOUNT }}
+  IMAGE_TAG:     ${{ github.event.workflow_run.head_sha || github.sha }}
+  UV_VERSION:    "0.11.8"
+  BUN_VERSION:   "1.3.13"
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ env.IMAGE_TAG }}
+
+      - name: Validate deploy variables
+        run: |
+          required_vars=(
+            PROJECT_ID
+            REGION
+            APP_NAME
+            AR_REPO
+            DB_INSTANCE_CONNECTION_NAME
+            WIF_PROVIDER
+            WIF_SERVICE_ACCOUNT
+          )
+          for var_name in "${required_vars[@]}"; do
+            if [ -z "${!var_name}" ]; then
+              echo "error: required deploy variable ${var_name} is not set." >&2
+              exit 1
+            fi
+          done
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Docker Auth (Artifact Registry)
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Download generated API client
+        if: ${{ github.event_name == 'workflow_run' }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: generated-api
+          path: shared/api
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Install uv for manual deploy API generation
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+
+      - name: Sync backend for manual deploy API generation
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        working-directory: backend
+        run: uv sync --frozen
+
+      - name: Install Bun for manual deploy API generation
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Generate API client for manual deploy
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          make install-frontend install-shared
+          make gen-api
+
+      - name: Build + push backend image
+        env:
+          REGISTRY: ${{ env.AR_REPO }}
+          APP_NAME: ${{ env.APP_NAME }}
+          BACKEND_CACHE_REF: ${{ env.AR_REPO }}/${{ env.APP_NAME }}-backend:buildcache
+        run: |
+          docker buildx bake backend \
+            --file ./docker-bake.hcl \
+            --set "backend.cache-from=type=registry,ref=${BACKEND_CACHE_REF}" \
+            --set "backend.cache-to=type=registry,ref=${BACKEND_CACHE_REF},mode=max,oci-mediatypes=true,image-manifest=true,ignore-error=true" \
+            --push
+
+      - name: Run database migrations
+        run: |
+          gcloud run jobs deploy "${APP_NAME}-migrate" \
+            --image "${AR_REPO}/${APP_NAME}-backend:${IMAGE_TAG}" \
+            --region "${REGION}" \
+            --project "${PROJECT_ID}" \
+            --set-cloudsql-instances "${DB_INSTANCE_CONNECTION_NAME}" \
+            --update-secrets "APP_DATABASE_URL=APP_DATABASE_URL:latest" \
+            --set-env-vars "APP_ENVIRONMENT=production,APP_LOG_FORMAT=json,APP_DOCS_ENABLED=false" \
+            --command "alembic" \
+            --args "upgrade,head"
+          gcloud run jobs execute "${APP_NAME}-migrate" \
+            --region "${REGION}" \
+            --project "${PROJECT_ID}" \
+            --wait
+
+      - name: Deploy backend to Cloud Run
+        id: deploy_backend
+        run: |
+          gcloud run deploy "${APP_NAME}-backend" \
+            --image "${AR_REPO}/${APP_NAME}-backend:${IMAGE_TAG}" \
+            --region "${REGION}" \
+            --project "${PROJECT_ID}" \
+            --port "8000" \
+            --allow-unauthenticated \
+            --set-cloudsql-instances "${DB_INSTANCE_CONNECTION_NAME}" \
+            --update-secrets "APP_DATABASE_URL=APP_DATABASE_URL:latest" \
+            --update-env-vars "APP_ENVIRONMENT=production,APP_LOG_FORMAT=json,APP_DOCS_ENABLED=false" \
+            --startup-probe "httpGet.path=/readyz,httpGet.port=8000,initialDelaySeconds=0,failureThreshold=24,timeoutSeconds=3,periodSeconds=10" \
+            --liveness-probe "httpGet.path=/healthz,httpGet.port=8000,initialDelaySeconds=10,failureThreshold=3,timeoutSeconds=3,periodSeconds=30" \
+            --format="value(status.url)" > backend_url.txt
+          echo "url=$(cat backend_url.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Build + push frontend image (with backend URL baked in)
+        env:
+          REGISTRY: ${{ env.AR_REPO }}
+          APP_NAME: ${{ env.APP_NAME }}
+          VITE_API_BASE_URL: ${{ steps.deploy_backend.outputs.url }}
+          FRONTEND_CACHE_REF: ${{ env.AR_REPO }}/${{ env.APP_NAME }}-frontend:buildcache
+        run: |
+          docker buildx bake frontend \
+            --file ./docker-bake.hcl \
+            --set "frontend.cache-from=type=registry,ref=${FRONTEND_CACHE_REF}" \
+            --set "frontend.cache-to=type=registry,ref=${FRONTEND_CACHE_REF},mode=max,oci-mediatypes=true,image-manifest=true,ignore-error=true" \
+            --push
+
+      - name: Deploy frontend to Cloud Run
+        id: deploy_frontend
+        run: |
+          gcloud run deploy "${APP_NAME}-frontend" \
+            --image "${AR_REPO}/${APP_NAME}-frontend:${IMAGE_TAG}" \
+            --region "${REGION}" \
+            --project "${PROJECT_ID}" \
+            --allow-unauthenticated \
+            --format="value(status.url)" > frontend_url.txt
+          echo "url=$(cat frontend_url.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Configure backend CORS
+        id: configure_cors
+        run: |
+          frontend_origin="${FRONTEND_ORIGIN:-${{ steps.deploy_frontend.outputs.url }}}"
+          gcloud run services update "${APP_NAME}-backend" \
+            --region "${REGION}" \
+            --project "${PROJECT_ID}" \
+            --update-env-vars "APP_CORS_ORIGINS=${frontend_origin}"
+          echo "frontend_origin=${frontend_origin}" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test deployed endpoints
+        run: |
+          frontend_origin="${{ steps.configure_cors.outputs.frontend_origin }}"
+          backend_url="${{ steps.deploy_backend.outputs.url }}"
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors --head "${{ steps.deploy_frontend.outputs.url }}"
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors "${backend_url}/healthz"
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors "${backend_url}/readyz"
+
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors \
+            -X OPTIONS "${backend_url}/api/v1/items" \
+            -H "Origin: ${frontend_origin}" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: content-type,x-request-id" \
+            -D cors-preflight-headers.txt \
+            -o /dev/null
+          tr -d '\r' < cors-preflight-headers.txt > cors-preflight-headers.clean.txt
+          grep -iF "access-control-allow-origin: ${frontend_origin}" cors-preflight-headers.clean.txt
+          grep -iF "access-control-allow-credentials: true" cors-preflight-headers.clean.txt
+
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors \
+            "${backend_url}/healthz" \
+            -H "Origin: ${frontend_origin}" \
+            -D cors-simple-headers.txt \
+            -o /dev/null
+          tr -d '\r' < cors-simple-headers.txt > cors-simple-headers.clean.txt
+          grep -iF "access-control-allow-origin: ${frontend_origin}" cors-simple-headers.clean.txt
+
+      - name: Document deployment endpoints
+        run: |
+          {
+            echo "## Cloud Run deployment"
+            echo
+            echo "| Surface | URL | Purpose |"
+            echo "| --- | --- | --- |"
+            echo "| Frontend app | ${{ steps.deploy_frontend.outputs.url }} | Public SPA entry point |"
+            echo "| Backend base | ${{ steps.deploy_backend.outputs.url }} | Public API origin |"
+            echo "| Allowed frontend origin | ${{ steps.configure_cors.outputs.frontend_origin }} | Exact CORS origin configured on backend |"
+            echo "| Backend health | ${{ steps.deploy_backend.outputs.url }}/healthz | App boot + routing check |"
+            echo "| Backend readiness | ${{ steps.deploy_backend.outputs.url }}/readyz | Database connectivity check |"
+          } >> "$GITHUB_STEP_SUMMARY"

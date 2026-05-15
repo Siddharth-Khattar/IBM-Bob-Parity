@@ -1,0 +1,10 @@
+{
+  "name": "@parity/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./api/generated/index.ts",
+  "dependencies": {
+    "@hey-api/client-fetch": "^0.13.1"
+  }
+}

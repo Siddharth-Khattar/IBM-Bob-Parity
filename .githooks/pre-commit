@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# ABOUTME: Runs the repository's commit-blocking quality gate before Git creates a commit.
+# ABOUTME: Keep the command list in Makefile so local hooks and agent verification stay aligned.
+
+set -eu
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+exec make precommit

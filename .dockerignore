@@ -1,0 +1,21 @@
+# Root-level dockerignore. Individual services also have their own to keep build contexts tight.
+.git
+.gitignore
+.gitattributes
+.github
+backend
+.venv
+__pycache__
+node_modules
+dist
+coverage
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+infra/terraform
+*.md
+!README.md

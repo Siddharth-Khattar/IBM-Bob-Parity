@@ -1,0 +1,13 @@
+# ABOUTME: Copy to terraform.tfvars (gitignored) and fill in. Better still, pass via TF_VAR_* env vars.
+
+project_id  = "your-gcp-project-id"
+region      = "europe-west3"
+app_name    = "parity"
+github_repo = "your-org/your-repo"
+
+# Pass via TF_VAR_db_password instead of writing to disk:
+#   export TF_VAR_db_password="$(openssl rand -hex 24)"
+db_password = "REPLACE_ME_OR_USE_TF_VAR_DB_PASSWORD"
+
+db_tier      = "db-f1-micro"
+cors_origins = ""

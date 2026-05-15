@@ -1,0 +1,57 @@
+# ABOUTME: Auto-loaded dev override. Adds bind mounts, hot reload, and host port forwarding.
+# ABOUTME: Set COMPOSE_FILE=docker-compose.yml to run the base (prod-like) topology locally.
+
+services:
+  db:
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+  backend:
+    # Reuse the baked runtime image; just swap the command to hot-reload and bind-mount the source.
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && exec uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 8000
+    environment:
+      APP_LOG_FORMAT: console
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+    ports: !override
+      - "${BACKEND_PORT:-8000}:8000"
+
+  frontend:
+    # Prod image is static nginx; for dev we swap to bun + vite. `build: !reset`
+    # drops the base compose's build section so we run the upstream bun image
+    # directly rather than rebuilding (and re-tagging) the prod Dockerfile.
+    build: !reset null
+    image: oven/bun:1-alpine
+    working_dir: /workspace
+    command: ["sh", "./frontend/scripts/docker-dev-entrypoint.sh"]
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+      VITE_API_PROXY_TARGET: ${VITE_API_PROXY_TARGET:-http://backend:8000}
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./package.json:/workspace/package.json:ro
+      - ./bun.lock:/workspace/bun.lock:ro
+      - ./frontend:/workspace/frontend
+      - ./shared:/workspace/shared
+      # Bun links workspace package dependencies through the root node_modules tree.
+      # Keeping one node_modules volume preserves those symlinks across bind mounts.
+      - root_node_modules:/workspace/node_modules
+    ports: !override
+      - "${FRONTEND_PORT:-5173}:5173"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bun --print \"await fetch('http://127.0.0.1:5173/').then(r => r.ok ? 0 : 1).catch(() => 1)\" | grep -qx 0",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  root_node_modules:
