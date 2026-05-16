@@ -10,7 +10,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### VCS Integration
 
 - [x] **VCS-01**: User can provide a public repository URL and initiate scanning without any account creation or authentication
-- [ ] **VCS-02**: User can authenticate via GitHub OAuth when scanning private GitHub repositories (no separate account required)
+- [x] **VCS-02**: User can authenticate via GitHub OAuth when scanning private GitHub repositories (no separate account required)
 - [ ] **VCS-03**: User can authenticate via GitLab OAuth when scanning private GitLab repositories (no separate account required)
 - [x] **VCS-04**: User can select which source types to scan per repository (code, PRs/MRs, reviews, issues, commits, docs/wiki, pipelines)
 - [x] **VCS-05**: System uses a provider-neutral adapter layer so extraction pipeline is VCS-agnostic
@@ -113,7 +113,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | VCS-01 | Phase 1 | Complete (Plan 01) |
-| VCS-02 | Phase 1 | Pending |
+| VCS-02 | Phase 1 | Complete (Plan 02) |
 | VCS-03 | Phase 1 | Pending |
 | VCS-04 | Phase 1 | Complete (Plan 01) |
 | VCS-05 | Phase 1 | Complete (Plan 01) |

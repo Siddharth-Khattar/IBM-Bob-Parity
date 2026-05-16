@@ -45,7 +45,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — GitHub OAuth flow, private repo detection, session rotation, post-OAuth URL pre-fill (VCS-02)
+- [x] 01-02-PLAN.md — GitHub OAuth flow, private repo detection, session rotation, post-OAuth URL pre-fill (VCS-02)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -167,7 +167,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Authorization | 1/3 | In progress | - |
+| 1. Foundation & Authorization | 2/3 | In progress | - |
 | 2. Ingestion & Event Streaming | 0/3 | Not started | - |
 | 3. Extraction Pipeline | 0/3 | Not started | - |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
