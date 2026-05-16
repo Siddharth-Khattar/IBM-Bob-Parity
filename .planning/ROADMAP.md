@@ -69,7 +69,7 @@ Plans:
 
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — Scan event model, depth preset schema, and run_scan background task with SSE event emission (SCAN-02, OBS-01, OBS-04)
+- [x] 02-01-PLAN.md — Scan event model, depth preset schema, and run_scan background task with SSE event emission (SCAN-02, OBS-01, OBS-04)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
