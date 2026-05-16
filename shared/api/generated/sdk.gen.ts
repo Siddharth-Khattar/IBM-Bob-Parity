@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses } from './types.gen';
+import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -71,7 +71,7 @@ export const getArtifactCounts = <ThrowOnError extends boolean = false>(options:
 /**
  * Create Scan Endpoint
  *
- * Create a scan: persist Scan row, fetch artifacts from VCS, return completed scan.
+ * Create a scan row, register queue, fire background task, return 202 immediately.
  */
 export const createScan = <ThrowOnError extends boolean = false>(options: Options<CreateScanData, ThrowOnError>) => (options.client ?? client).post<CreateScanResponses, CreateScanErrors, ThrowOnError>({
     url: '/api/v1/scans',
@@ -81,6 +81,27 @@ export const createScan = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * Stream Scan Events
+ *
+ * Stream SSE events for a scan. Replays persisted events on reconnect via Last-Event-ID.
+ */
+export const streamScanEvents = <ThrowOnError extends boolean = false>(options: Options<StreamScanEventsData, ThrowOnError>) => (options.client ?? client).get<StreamScanEventsResponses, StreamScanEventsErrors, ThrowOnError>({ url: '/api/v1/scans/{scan_id}/stream', ...options });
+
+/**
+ * Get Scan Snapshot
+ *
+ * Return the current scan state snapshot for reconnection (D-20, D-21).
+ */
+export const getScanSnapshot = <ThrowOnError extends boolean = false>(options: Options<GetScanSnapshotData, ThrowOnError>) => (options.client ?? client).get<GetScanSnapshotResponses, GetScanSnapshotErrors, ThrowOnError>({ url: '/api/v1/scans/{scan_id}', ...options });
+
+/**
+ * Retry Failed Scan
+ *
+ * Retry only the failed source types on a PARTIAL scan (D-07).
+ */
+export const retryFailedScan = <ThrowOnError extends boolean = false>(options: Options<RetryFailedScanData, ThrowOnError>) => (options.client ?? client).post<RetryFailedScanResponses, RetryFailedScanErrors, ThrowOnError>({ url: '/api/v1/scans/{scan_id}/retry-failed', ...options });
 
 /**
  * Healthz

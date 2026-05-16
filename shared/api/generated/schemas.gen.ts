@@ -257,6 +257,93 @@ export const ScanReadSchema = {
     title: 'ScanRead'
 } as const;
 
+export const ScanSnapshotReadSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        status: {
+            type: 'string',
+            title: 'Status'
+        },
+        depth_preset: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Depth Preset'
+        },
+        source_type_states: {
+            additionalProperties: {
+                type: 'string'
+            },
+            type: 'object',
+            title: 'Source Type States'
+        },
+        artifact_counts: {
+            additionalProperties: {
+                type: 'integer'
+            },
+            type: 'object',
+            title: 'Artifact Counts'
+        },
+        expected_counts: {
+            additionalProperties: {
+                type: 'integer'
+            },
+            type: 'object',
+            title: 'Expected Counts'
+        },
+        last_event_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Last Event Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        completed_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Completed At'
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'status',
+        'depth_preset',
+        'source_type_states',
+        'artifact_counts',
+        'expected_counts',
+        'last_event_id',
+        'created_at'
+    ],
+    title: 'ScanSnapshotRead',
+    description: 'Current scan state for the reconnect snapshot endpoint (GET /scans/{id}).'
+} as const;
+
 export const ValidationErrorSchema = {
     properties: {
         loc: {

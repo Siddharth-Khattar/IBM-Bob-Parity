@@ -177,6 +177,56 @@ export type ScanRead = {
 };
 
 /**
+ * ScanSnapshotRead
+ *
+ * Current scan state for the reconnect snapshot endpoint (GET /scans/{id}).
+ */
+export type ScanSnapshotRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Depth Preset
+     */
+    depth_preset: string | null;
+    /**
+     * Source Type States
+     */
+    source_type_states: {
+        [key: string]: string;
+    };
+    /**
+     * Artifact Counts
+     */
+    artifact_counts: {
+        [key: string]: number;
+    };
+    /**
+     * Expected Counts
+     */
+    expected_counts: {
+        [key: string]: number;
+    };
+    /**
+     * Last Event Id
+     */
+    last_event_id: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Completed At
+     */
+    completed_at?: string | null;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -369,10 +419,104 @@ export type CreateScanResponses = {
     /**
      * Successful Response
      */
-    200: ScanRead;
+    202: ScanRead;
 };
 
 export type CreateScanResponse = CreateScanResponses[keyof CreateScanResponses];
+
+export type StreamScanEventsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Last-Event-Id
+         */
+        'last-event-id'?: string | null;
+    };
+    path: {
+        /**
+         * Scan Id
+         */
+        scan_id: string;
+    };
+    query?: never;
+    url: '/api/v1/scans/{scan_id}/stream';
+};
+
+export type StreamScanEventsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StreamScanEventsError = StreamScanEventsErrors[keyof StreamScanEventsErrors];
+
+export type StreamScanEventsResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type GetScanSnapshotData = {
+    body?: never;
+    path: {
+        /**
+         * Scan Id
+         */
+        scan_id: string;
+    };
+    query?: never;
+    url: '/api/v1/scans/{scan_id}';
+};
+
+export type GetScanSnapshotErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetScanSnapshotError = GetScanSnapshotErrors[keyof GetScanSnapshotErrors];
+
+export type GetScanSnapshotResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScanSnapshotRead;
+};
+
+export type GetScanSnapshotResponse = GetScanSnapshotResponses[keyof GetScanSnapshotResponses];
+
+export type RetryFailedScanData = {
+    body?: never;
+    path: {
+        /**
+         * Scan Id
+         */
+        scan_id: string;
+    };
+    query?: never;
+    url: '/api/v1/scans/{scan_id}/retry-failed';
+};
+
+export type RetryFailedScanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RetryFailedScanError = RetryFailedScanErrors[keyof RetryFailedScanErrors];
+
+export type RetryFailedScanResponses = {
+    /**
+     * Successful Response
+     */
+    202: ScanRead;
+};
+
+export type RetryFailedScanResponse = RetryFailedScanResponses[keyof RetryFailedScanResponses];
 
 export type LivenessProbeData = {
     body?: never;
