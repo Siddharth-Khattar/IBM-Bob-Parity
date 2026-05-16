@@ -4,6 +4,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
+  Check,
   CircleDot,
   Code2,
   GitCommit,
@@ -24,7 +25,12 @@ type SourceTypeConfig = {
 
 const SOURCE_TYPES: SourceTypeConfig[] = [
   { id: "code", label: "Code", icon: Code2, isStub: false },
-  { id: "pull_requests", label: "Pull Requests", icon: GitPullRequest, isStub: false },
+  {
+    id: "pull_requests",
+    label: "Pull Requests",
+    icon: GitPullRequest,
+    isStub: false,
+  },
   { id: "reviews", label: "Reviews", icon: MessageSquareText, isStub: true },
   { id: "issues", label: "Issues", icon: CircleDot, isStub: true },
   { id: "commits", label: "Commits", icon: GitCommit, isStub: false },
@@ -70,6 +76,14 @@ export function SourceTypeGrid({ value, onChange, counts }: SourceTypeGridProps)
               }
             }}
           >
+            <div
+              className={cn(
+                "absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-brand-hover text-white transition-all duration-160",
+                isSelected ? "scale-100 opacity-100" : "scale-0 opacity-0",
+              )}
+            >
+              <Check className="size-3.5" strokeWidth={2.5} />
+            </div>
             <Icon className="size-5 text-ink/80" />
             <div className="flex flex-col gap-0.5">
               <span className="text-[14px] font-medium leading-[1.40] text-ink">
