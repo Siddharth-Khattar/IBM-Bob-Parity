@@ -185,14 +185,20 @@ class GitHubAdapter:
         _logger.info("fetched_commits", owner=owner, repo=repo, count=len(artifacts))
         return artifacts
 
-    async def fetch_issues(self, owner: str, repo: str, access_token: str | None = None) -> list[ArtifactPayload]:
-        """Stub: issues fetching is deferred to Phase 2 (D-20)."""
+    async def fetch_issues(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 30
+    ) -> list[ArtifactPayload]:
+        """Stub: issues fetching is not yet implemented."""
         return []
 
-    async def fetch_wiki(self, owner: str, repo: str, access_token: str | None = None) -> list[ArtifactPayload]:
-        """Stub: wiki fetching is deferred to Phase 2 (D-20)."""
+    async def fetch_wiki(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 50
+    ) -> list[ArtifactPayload]:
+        """Stub: wiki fetching is not yet implemented."""
         return []
 
-    async def fetch_pipelines(self, owner: str, repo: str, access_token: str | None = None) -> list[ArtifactPayload]:
-        """Stub: pipelines fetching is deferred to Phase 2 (D-20)."""
+    async def fetch_pipelines(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 20
+    ) -> list[ArtifactPayload]:
+        """Stub: pipelines fetching is not yet implemented."""
         return []
