@@ -9,15 +9,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### VCS Integration
 
-- [ ] **VCS-01**: User can provide a public repository URL and initiate scanning without any account creation or authentication
+- [x] **VCS-01**: User can provide a public repository URL and initiate scanning without any account creation or authentication
 - [ ] **VCS-02**: User can authenticate via GitHub OAuth when scanning private GitHub repositories (no separate account required)
 - [ ] **VCS-03**: User can authenticate via GitLab OAuth when scanning private GitLab repositories (no separate account required)
-- [ ] **VCS-04**: User can select which source types to scan per repository (code, PRs/MRs, reviews, issues, commits, docs/wiki, pipelines)
-- [ ] **VCS-05**: System uses a provider-neutral adapter layer so extraction pipeline is VCS-agnostic
+- [x] **VCS-04**: User can select which source types to scan per repository (code, PRs/MRs, reviews, issues, commits, docs/wiki, pipelines)
+- [x] **VCS-05**: System uses a provider-neutral adapter layer so extraction pipeline is VCS-agnostic
 
 ### Ingestion & Scanning
 
-- [ ] **SCAN-01**: System persists durable raw source artifacts with provider, type, external ID, URL, timestamps, content hash, and fetch health before extraction begins
+- [x] **SCAN-01**: System persists durable raw source artifacts with provider, type, external ID, URL, timestamps, content hash, and fetch health before extraction begins
 - [ ] **SCAN-02**: User can initiate a bounded initial scan (defaulting to ~20 recent PRs/MRs and ~30 recent commits) with configurable source depth
 - [ ] **SCAN-03**: System tracks per-source incremental scan cursors (last PR/MR, commit SHA, issue update time, pipeline page, wiki revision, code tree hash)
 - [ ] **SCAN-04**: System can run incremental scans as repository artifacts change, detecting new and updated sources
@@ -112,12 +112,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| VCS-01 | Phase 1 | Pending |
+| VCS-01 | Phase 1 | Complete (Plan 01) |
 | VCS-02 | Phase 1 | Pending |
 | VCS-03 | Phase 1 | Pending |
-| VCS-04 | Phase 1 | Pending |
-| VCS-05 | Phase 1 | Pending |
-| SCAN-01 | Phase 1 | Pending |
+| VCS-04 | Phase 1 | Complete (Plan 01) |
+| VCS-05 | Phase 1 | Complete (Plan 01) |
+| SCAN-01 | Phase 1 | Complete (Plan 01) |
 | SCAN-02 | Phase 2 | Pending |
 | SCAN-03 | Phase 6 | Pending |
 | SCAN-04 | Phase 6 | Pending |

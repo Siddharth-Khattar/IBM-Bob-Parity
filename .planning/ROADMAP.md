@@ -41,7 +41,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Public repo URL probe, source type selection UI, GitHub adapter, artifact persistence (VCS-01, VCS-04, VCS-05, SCAN-01)
+- [x] 01-01-PLAN.md — Public repo URL probe, source type selection UI, GitHub adapter, artifact persistence (VCS-01, VCS-04, VCS-05, SCAN-01)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -167,7 +167,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Authorization | 0/3 | Not started | - |
+| 1. Foundation & Authorization | 1/3 | In progress | - |
 | 2. Ingestion & Event Streaming | 0/3 | Not started | - |
 | 3. Extraction Pipeline | 0/3 | Not started | - |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
