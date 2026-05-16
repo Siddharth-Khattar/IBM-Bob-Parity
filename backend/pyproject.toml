@@ -20,6 +20,8 @@ dependencies = [
     "authlib>=1.7.2",
     "itsdangerous>=2.2.0",
     "httpx>=0.28.1",
+    "openai>=1.50.0",
+    "tiktoken>=0.13.0",
 ]
 
 [dependency-groups]
