@@ -1,8 +1,12 @@
-// ABOUTME: API adapter for scan creation endpoint.
-// ABOUTME: Wraps the generated createScan SDK call with structured error handling.
+// ABOUTME: API adapter for scan endpoints: creation, snapshot retrieval, and retry of failed source types.
+// ABOUTME: Wraps generated SDK calls with structured ApiError and logger integration.
 
-import { createScan as createScanSdk } from "@shared/api/generated/sdk.gen";
-import type { ScanCreate, ScanRead } from "@shared/api/generated/types.gen";
+import {
+  createScan as createScanSdk,
+  getScanSnapshot as getScanSnapshotSdk,
+  retryFailedScan as retryFailedScanSdk,
+} from "@shared/api/generated/sdk.gen";
+import type { ScanCreate, ScanRead, ScanSnapshotRead } from "@shared/api/generated/types.gen";
 import { logger } from "@/lib/logger";
 
 export class ApiError extends Error {
@@ -31,5 +35,25 @@ export async function createScan(payload: ScanCreate): Promise<ScanRead> {
   } catch (error: unknown) {
     logger.error("createScan failed", { repositoryUrl: payload.repository_url });
     throw new ApiError("Failed to create scan", extractStatusCode(error), error);
+  }
+}
+
+export async function getScanSnapshot(scanId: string): Promise<ScanSnapshotRead> {
+  try {
+    const result = await getScanSnapshotSdk({ path: { scan_id: scanId } });
+    return result.data as ScanSnapshotRead;
+  } catch (error: unknown) {
+    logger.error("getScanSnapshot failed", { scanId });
+    throw new ApiError("Failed to get scan snapshot", extractStatusCode(error), error);
+  }
+}
+
+export async function retryFailedScan(scanId: string): Promise<ScanRead> {
+  try {
+    const result = await retryFailedScanSdk({ path: { scan_id: scanId } });
+    return result.data as ScanRead;
+  } catch (error: unknown) {
+    logger.error("retryFailedScan failed", { scanId });
+    throw new ApiError("Failed to retry failed scan", extractStatusCode(error), error);
   }
 }

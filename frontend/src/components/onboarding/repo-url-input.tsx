@@ -73,6 +73,7 @@ type RepoUrlFormValues = z.infer<typeof repoUrlSchema>;
 type RepoUrlInputProps = {
   onValidUrl: (url: string) => void;
   isProbing: boolean;
+  disabled?: boolean;
 };
 
 function detectProvider(url: string): "github" | "gitlab" | null {
@@ -86,7 +87,7 @@ function detectProvider(url: string): "github" | "gitlab" | null {
   return null;
 }
 
-export function RepoUrlInput({ onValidUrl, isProbing }: RepoUrlInputProps) {
+export function RepoUrlInput({ onValidUrl, isProbing, disabled = false }: RepoUrlInputProps) {
   const form = useForm<RepoUrlFormValues>({
     resolver: zodResolver(repoUrlSchema),
     defaultValues: { url: "" },
@@ -114,6 +115,7 @@ export function RepoUrlInput({ onValidUrl, isProbing }: RepoUrlInputProps) {
                     placeholder="https://github.com/owner/repo"
                     autoComplete="url"
                     className="pr-24"
+                    disabled={disabled}
                     {...field}
                   />
                 </FormControl>

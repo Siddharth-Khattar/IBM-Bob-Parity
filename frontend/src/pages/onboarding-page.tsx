@@ -2,18 +2,36 @@
 // ABOUTME: Progressive disclosure: URL input always visible, source grid expands after probe success.
 import type { RepositoryRead } from "@shared/api/generated/types.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  CircleDot,
+  Code2,
+  GitCommit,
+  GitPullRequest,
+  Loader2,
+  MessageSquareText,
+  Workflow,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { getArtifactCounts, listScanHistory, probeRepository } from "@/api/repos";
-import { createScan } from "@/api/scans";
+import type { ApiError } from "@/api/scans";
+import { createScan, getScanSnapshot, retryFailedScan } from "@/api/scans";
+import { type DepthPreset, DepthPresetChips } from "@/components/onboarding/depth-preset-chips";
 import { OAuthPrompt } from "@/components/onboarding/oauth-prompt";
 import { RepoUrlInput } from "@/components/onboarding/repo-url-input";
+import { ScanCompletionSummary } from "@/components/onboarding/scan-completion-summary";
 import { ScanHistoryList } from "@/components/onboarding/scan-history-list";
+import type { SourceTypeProgressConfig } from "@/components/onboarding/scan-progress-grid";
+import { ScanProgressGrid } from "@/components/onboarding/scan-progress-grid";
 import { SourceTypeGrid } from "@/components/onboarding/source-type-grid";
 import { Button } from "@/components/ui/button";
+import type { ScanProgressState } from "@/hooks/use-scan-stream";
+import { getStoredScanSession, useScanStream } from "@/hooks/use-scan-stream";
+import { logger } from "@/lib/logger";
 
 const ALL_SOURCE_TYPES = [
   "code",
@@ -25,17 +43,50 @@ const ALL_SOURCE_TYPES = [
   "pipelines",
 ];
 
+// Source type icon mapping shared between selection grid and progress grid
+const SOURCE_TYPE_ICON_MAP: Record<string, LucideIcon> = {
+  code: Code2,
+  pull_requests: GitPullRequest,
+  reviews: MessageSquareText,
+  issues: CircleDot,
+  commits: GitCommit,
+  wiki: BookOpen,
+  pipelines: Workflow,
+};
+
+const SOURCE_TYPE_LABEL_MAP: Record<string, string> = {
+  code: "Code",
+  pull_requests: "Pull Requests",
+  reviews: "Reviews",
+  issues: "Issues",
+  commits: "Commits",
+  wiki: "Wiki",
+  pipelines: "Pipelines",
+};
+
 function detectProvider(url: string): "github" | "gitlab" {
   if (/gitlab\.com/.test(url)) return "gitlab";
   return "github";
 }
 
+type ViewMode = "form" | "progress" | "complete";
+
 export function OnboardingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
   // D-09: all 7 types selected by default
-  // D-12: selections reset to all types per load, making them always re-configurable
   const [selectedSourceTypes, setSelectedSourceTypes] = useState<string[]>(ALL_SOURCE_TYPES);
+  // Phase 2 state
+  const [depthPreset, setDepthPreset] = useState<DepthPreset>("standard");
+  const [activeScanId, setActiveScanId] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const [conflictError, setConflictError] = useState<string | null>(null);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [showReconnectNotice, setShowReconnectNotice] = useState(false);
+  // Holds snapshot-hydrated completion state for D-21 (scan finished while away)
+  const [snapshotCompletion, setSnapshotCompletion] = useState<ScanProgressState | null>(null);
+
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Scan history query (D-04): fetch previously scanned repos tied to this browser session
   const { data: scanHistoryData } = useQuery({
@@ -48,13 +99,11 @@ export function OnboardingPage() {
     setSubmittedUrl(repo.url);
   }, []);
 
-  // D-06: Post-OAuth URL pre-fill. When the OAuth callback redirects back to /
-  // with a repo_url query param, auto-fill the URL and trigger the probe.
+  // D-06: Post-OAuth URL pre-fill
   useEffect(() => {
     const repoUrlParam = searchParams.get("repo_url");
     if (repoUrlParam) {
       setSubmittedUrl(repoUrlParam);
-      // Clean the query param from the URL bar so refresh doesn't re-trigger
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);
@@ -74,21 +123,19 @@ export function OnboardingPage() {
 
   const isPublic = probeResult?.is_public === true;
   const isPrivateAccessible = probeResult?.is_private === true;
-  // Allow scan to proceed for both public repos and private repos with stored OAuth token
   const canProceed = isPublic || isPrivateAccessible;
-
-  // Artifact counts query (D-11): fires after probe succeeds and we have a repositoryId
-  // Since probe doesn't return repositoryId (only the scan creates the repo),
-  // counts will be fetched from the scan result, or we use separate logic.
-  // For now, we still trigger it if we can get the repositoryId from scan mutation result.
 
   // Scan mutation
   const scanMutation = useMutation({
-    mutationFn: (params: { url: string; sourceTypes: string[] }) =>
-      createScan({ repository_url: params.url, source_types: params.sourceTypes }),
+    mutationFn: (params: { url: string; sourceTypes: string[]; depthPreset: DepthPreset }) =>
+      createScan({
+        repository_url: params.url,
+        source_types: params.sourceTypes,
+        depth_preset: params.depthPreset,
+      }),
   });
 
-  // After scan succeeds, try fetching counts with the repositoryId
+  // Artifact counts for the form view (Phase 1)
   const repositoryId = scanMutation.data?.repository_id;
   const { data: countsData } = useQuery({
     queryKey: ["artifact-counts", repositoryId],
@@ -104,10 +151,156 @@ export function OnboardingPage() {
     }
   }
 
+  // SSE stream hook
+  const streamState = useScanStream(activeScanId);
+
+  // On mount: check sessionStorage for in-progress scan (D-20)
+  useEffect(() => {
+    const stored = getStoredScanSession();
+    if (!stored) return;
+
+    getScanSnapshot(stored.scanId)
+      .then((snapshot) => {
+        if (snapshot.status === "pending" || snapshot.status === "active") {
+          // Scan still active: reconnect
+          setActiveScanId(stored.scanId);
+          setIsScanning(true);
+          setShowReconnectNotice(true);
+        } else {
+          // Scan completed while away (D-21): show completion directly
+          const states = snapshot.source_type_states as Record<string, string>;
+          const succeeded = Object.values(states).filter((s) => s === "done").length;
+          const failed = Object.values(states).filter((s) => s === "failed").length;
+          const totalArtifacts = Object.values(snapshot.artifact_counts).reduce(
+            (sum, n) => sum + n,
+            0,
+          );
+
+          setSnapshotCompletion({
+            sourceTypeStates: states as Record<string, "waiting" | "fetching" | "done" | "failed">,
+            artifactCounts: snapshot.artifact_counts,
+            expectedCounts: snapshot.expected_counts,
+            sourceErrors: {},
+            scanStatus: snapshot.status as "completed" | "partial" | "failed",
+            totalArtifacts,
+            succeededCount: succeeded,
+            failedCount: failed,
+            durationSeconds: 0,
+            lastEventId: snapshot.last_event_id,
+            isReconnecting: false,
+          });
+          setActiveScanId(stored.scanId);
+        }
+      })
+      .catch((err) => {
+        logger.warn("Failed to restore scan session", {
+          scanId: stored.scanId,
+          error: String(err),
+        });
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-dismiss reconnect notice after 3 seconds
+  useEffect(() => {
+    if (showReconnectNotice) {
+      reconnectTimerRef.current = setTimeout(() => {
+        setShowReconnectNotice(false);
+      }, 3000);
+      return () => {
+        if (reconnectTimerRef.current) {
+          clearTimeout(reconnectTimerRef.current);
+        }
+      };
+    }
+  }, [showReconnectNotice]);
+
+  // Detect scan completion from SSE
+  useEffect(() => {
+    if (streamState.scanStatus !== null && isScanning) {
+      setIsScanning(false);
+    }
+  }, [streamState.scanStatus, isScanning]);
+
+  // Determine current view mode
+  const viewMode: ViewMode = useMemo(() => {
+    if (isScanning) return "progress";
+    if (streamState.scanStatus !== null || snapshotCompletion !== null) return "complete";
+    return "form";
+  }, [isScanning, streamState.scanStatus, snapshotCompletion]);
+
+  // The effective completion state (live SSE or hydrated from snapshot)
+  const completionState: ScanProgressState =
+    streamState.scanStatus !== null ? streamState : (snapshotCompletion ?? streamState);
+
+  // Source type progress config for the grid
+  const sourceTypeProgressConfigs: SourceTypeProgressConfig[] = useMemo(
+    () =>
+      selectedSourceTypes.map((id) => ({
+        id,
+        label: SOURCE_TYPE_LABEL_MAP[id] ?? id,
+        icon: SOURCE_TYPE_ICON_MAP[id] ?? Code2,
+      })),
+    [selectedSourceTypes],
+  );
+
+  // Failed source types for completion summary
+  const failedSourceTypes = useMemo(() => {
+    const stateMap = completionState.sourceTypeStates;
+    return Object.entries(stateMap)
+      .filter(([, state]) => state === "failed")
+      .map(([id]) => ({
+        id,
+        label: SOURCE_TYPE_LABEL_MAP[id] ?? id,
+      }));
+  }, [completionState.sourceTypeStates]);
+
   function handleStartScan() {
     if (!submittedUrl) return;
-    scanMutation.mutate({ url: submittedUrl, sourceTypes: selectedSourceTypes });
+    setConflictError(null);
+    scanMutation.mutate(
+      { url: submittedUrl, sourceTypes: selectedSourceTypes, depthPreset },
+      {
+        onSuccess: (data) => {
+          setActiveScanId(data.id);
+          setIsScanning(true);
+        },
+        onError: (error) => {
+          const apiErr = error as ApiError;
+          if (apiErr.statusCode === 409) {
+            setConflictError("A scan is already in progress for this repository.");
+          }
+        },
+      },
+    );
   }
+
+  function handleRetryFailed() {
+    if (!activeScanId) return;
+    setIsRetrying(true);
+    setConflictError(null);
+
+    retryFailedScan(activeScanId)
+      .then(() => {
+        // Reset to progress view with the same scan ID (D-07: no new scan created)
+        setSnapshotCompletion(null);
+        setIsScanning(true);
+      })
+      .catch((error) => {
+        const apiErr = error as ApiError;
+        if (apiErr.statusCode === 409) {
+          setConflictError("A scan is already in progress for this repository.");
+        } else {
+          setConflictError(apiErr.message ?? "Retry failed unexpectedly.");
+        }
+      })
+      .finally(() => {
+        setIsRetrying(false);
+      });
+  }
+
+  // Whether to show scan history
+  const showHistory = viewMode === "form" && !canProceed;
 
   return (
     <main className="grid min-h-svh place-items-center bg-canvas px-6 py-20" id="main-content">
@@ -124,11 +317,11 @@ export function OnboardingPage() {
           </p>
         </div>
 
-        {/* D-01: Single URL input */}
-        <RepoUrlInput onValidUrl={handleValidUrl} isProbing={isProbing} />
+        {/* D-01: Single URL input - disabled while scanning */}
+        <RepoUrlInput onValidUrl={handleValidUrl} isProbing={isProbing} disabled={isScanning} />
 
-        {/* D-04: Scan history for returning users - deprioritized once scanning is active */}
-        {!canProceed && scanHistoryData && scanHistoryData.length > 0 && (
+        {/* D-04: Scan history for returning users - hidden during active scan */}
+        {showHistory && scanHistoryData && scanHistoryData.length > 0 && (
           <ScanHistoryList repos={scanHistoryData} onSelect={handleHistorySelect} />
         )}
 
@@ -145,13 +338,14 @@ export function OnboardingPage() {
           )}
         </AnimatePresence>
 
-        {/* Source type selection (D-09, D-10) - expands after probe returns is_public or is_private */}
-        <AnimatePresence>
-          {canProceed && (
+        {/* Form view: Source type selection + depth chips + start button */}
+        <AnimatePresence mode="wait">
+          {viewMode === "form" && canProceed && (
             <motion.div
+              key="form-view"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
+              exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-6"
             >
@@ -170,6 +364,11 @@ export function OnboardingPage() {
                 counts={countsMap}
               />
 
+              {/* D-01, D-04: Depth preset chips below source type grid */}
+              <div className="mt-6">
+                <DepthPresetChips value={depthPreset} onChange={setDepthPreset} />
+              </div>
+
               <Button
                 size="lg"
                 className="w-full"
@@ -185,38 +384,98 @@ export function OnboardingPage() {
                   "Start Scan"
                 )}
               </Button>
+
+              {/* Empty state: no source types selected */}
+              {selectedSourceTypes.length === 0 && (
+                <p className="text-center text-[14px] text-ink-soft">
+                  Select at least one source type to start scanning.
+                </p>
+              )}
+
+              {/* 409 conflict error banner */}
+              {conflictError && (
+                <div className="rounded-md bg-danger-bg p-3 text-[14px] text-danger">
+                  {conflictError}
+                </div>
+              )}
             </motion.div>
           )}
-        </AnimatePresence>
 
-        {/* Scan result confirmation */}
-        <AnimatePresence>
-          {scanMutation.isSuccess && scanMutation.data && (
+          {/* Progress view: live scan state */}
+          {viewMode === "progress" && (
             <motion.div
+              key="progress-view"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-lg border border-success/20 bg-success-bg p-6"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 size-5 text-success" />
-                <div className="space-y-1">
-                  <p className="text-[15px] font-medium text-success">Scan complete</p>
-                  <p className="text-[14px] leading-[1.40] text-ink-soft">
-                    {scanMutation.data.artifact_count} artifacts collected from{" "}
-                    {scanMutation.data.source_types.length} source types.
-                  </p>
-                  <p className="font-utility text-[11px] tracking-[0.08em] text-ink-muted">
-                    Scan ID: {scanMutation.data.id}
-                  </p>
+              <p className="mb-4 font-utility text-[11px] font-semibold uppercase tracking-[0.10em] text-ink-soft">
+                SCANNING...
+              </p>
+
+              {/* Reconnect notice */}
+              <AnimatePresence>
+                {(streamState.isReconnecting || showReconnectNotice) && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-4 rounded-md border border-brand-soft-border bg-brand-soft px-4 py-2 text-[13px] font-medium text-brand"
+                  >
+                    Reconnected to active scan.
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <ScanProgressGrid
+                sourceTypes={sourceTypeProgressConfigs}
+                states={streamState.sourceTypeStates}
+                artifactCounts={streamState.artifactCounts}
+                expectedCounts={streamState.expectedCounts}
+                errors={streamState.sourceErrors}
+              />
+            </motion.div>
+          )}
+
+          {/* Completion view */}
+          {viewMode === "complete" && (
+            <motion.div
+              key="complete-view"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <ScanCompletionSummary
+                totalArtifacts={completionState.totalArtifacts}
+                succeededCount={completionState.succeededCount}
+                failedCount={completionState.failedCount}
+                durationSeconds={completionState.durationSeconds}
+                scanStatus={
+                  completionState.scanStatus === "completed" ||
+                  completionState.scanStatus === "partial"
+                    ? completionState.scanStatus
+                    : "failed"
+                }
+                failedSourceTypes={failedSourceTypes}
+                repositoryId={scanMutation.data?.repository_id ?? ""}
+                onRetryFailed={handleRetryFailed}
+                isRetrying={isRetrying}
+              />
+
+              {/* Conflict error for retry */}
+              {conflictError && (
+                <div className="mt-3 rounded-md bg-danger-bg p-3 text-[14px] text-danger">
+                  {conflictError}
                 </div>
-              </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Scan error feedback */}
-        {scanMutation.isError && (
+        {/* Scan error feedback (non-409) */}
+        {scanMutation.isError && !conflictError && (
           <div className="rounded-lg border border-danger/20 bg-danger-bg p-4">
             <p className="text-[14px] font-medium text-danger">Scan failed</p>
             <p className="mt-1 text-[14px] leading-[1.40] text-ink-soft">
