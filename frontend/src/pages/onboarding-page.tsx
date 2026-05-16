@@ -3,10 +3,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { getArtifactCounts, probeRepository } from "@/api/repos";
 import { createScan } from "@/api/scans";
+import { OAuthPrompt } from "@/components/onboarding/oauth-prompt";
 import { RepoUrlInput } from "@/components/onboarding/repo-url-input";
 import { SourceTypeGrid } from "@/components/onboarding/source-type-grid";
 import { Button } from "@/components/ui/button";
@@ -21,11 +23,28 @@ const ALL_SOURCE_TYPES = [
   "pipelines",
 ];
 
+function detectProvider(url: string): "github" | "gitlab" {
+  if (/gitlab\.com/.test(url)) return "gitlab";
+  return "github";
+}
+
 export function OnboardingPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
   // D-09: all 7 types selected by default
   // D-12: selections reset to all types per load, making them always re-configurable
   const [selectedSourceTypes, setSelectedSourceTypes] = useState<string[]>(ALL_SOURCE_TYPES);
+
+  // D-06: Post-OAuth URL pre-fill. When the OAuth callback redirects back to /
+  // with a repo_url query param, auto-fill the URL and trigger the probe.
+  useEffect(() => {
+    const repoUrlParam = searchParams.get("repo_url");
+    if (repoUrlParam) {
+      setSubmittedUrl(repoUrlParam);
+      // Clean the query param from the URL bar so refresh doesn't re-trigger
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const handleValidUrl = useCallback((url: string) => {
     setSubmittedUrl(url);
@@ -41,6 +60,9 @@ export function OnboardingPage() {
   });
 
   const isPublic = probeResult?.is_public === true;
+  const isPrivateAccessible = probeResult?.is_private === true;
+  // Allow scan to proceed for both public repos and private repos with stored OAuth token
+  const canProceed = isPublic || isPrivateAccessible;
 
   // Artifact counts query (D-11): fires after probe succeeds and we have a repositoryId
   // Since probe doesn't return repositoryId (only the scan creates the repo),
@@ -58,7 +80,7 @@ export function OnboardingPage() {
   const { data: countsData } = useQuery({
     queryKey: ["artifact-counts", repositoryId],
     queryFn: () => getArtifactCounts(repositoryId as string),
-    enabled: isPublic && repositoryId !== undefined,
+    enabled: canProceed && repositoryId !== undefined,
     staleTime: 60_000,
   });
 
@@ -92,33 +114,22 @@ export function OnboardingPage() {
         {/* D-01: Single URL input */}
         <RepoUrlInput onValidUrl={handleValidUrl} isProbing={isProbing} />
 
-        {/* D-02/D-03: Inline validation feedback, same-page expansion */}
+        {/* D-05: Inline OAuth prompt when probe returns possibly_private */}
         <AnimatePresence>
-          {probeResult && !isPublic && probeResult.possibly_private && (
+          {probeResult && !isPublic && probeResult.possibly_private && submittedUrl && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
             >
-              <p className="font-medium">This repository appears to be private.</p>
-              <p className="mt-1 text-amber-700 dark:text-amber-300">
-                Connect your GitHub account to scan private repositories.
-              </p>
-              <Button variant="outline" size="sm" className="mt-3" asChild>
-                <a
-                  href={`/api/v1/auth/github/start?repo_url=${encodeURIComponent(submittedUrl ?? "")}`}
-                >
-                  Connect GitHub
-                </a>
-              </Button>
+              <OAuthPrompt provider={detectProvider(submittedUrl)} repoUrl={submittedUrl} />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Source type selection (D-09, D-10) - expands after probe returns is_public */}
+        {/* Source type selection (D-09, D-10) - expands after probe returns is_public or is_private */}
         <AnimatePresence>
-          {isPublic && (
+          {canProceed && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}

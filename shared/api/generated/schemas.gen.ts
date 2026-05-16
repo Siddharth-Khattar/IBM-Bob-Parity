@@ -83,6 +83,11 @@ export const ProbeResultSchema = {
             type: 'boolean',
             title: 'Is Public'
         },
+        is_private: {
+            type: 'boolean',
+            title: 'Is Private',
+            default: false
+        },
         possibly_private: {
             type: 'boolean',
             title: 'Possibly Private',

@@ -15,6 +15,7 @@ class ProbeResult(BaseModel):
     owner: str
     name: str
     is_public: bool
+    is_private: bool = False
     possibly_private: bool = False
 
 

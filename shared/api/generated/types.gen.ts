@@ -73,6 +73,10 @@ export type ProbeResult = {
      */
     is_public: boolean;
     /**
+     * Is Private
+     */
+    is_private?: boolean;
+    /**
      * Possibly Private
      */
     possibly_private?: boolean;

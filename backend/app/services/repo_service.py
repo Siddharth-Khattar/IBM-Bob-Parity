@@ -54,7 +54,11 @@ async def probe_repo(
     access_token = session.github_access_token if provider == "github" else session.gitlab_access_token
     result = await adapter.probe_repository(owner, name, access_token)
 
-    is_public = result.get("exists", False) and not result.get("private", True)
+    exists = result.get("exists", False)
+    is_private_flag = result.get("private", False)
+    is_public = exists and not is_private_flag
+    # is_private=True signals the repo exists and is accessible with the stored token
+    is_private = exists and is_private_flag
     possibly_private = result.get("possibly_private", False)
 
     return ProbeResult(
@@ -63,6 +67,7 @@ async def probe_repo(
         owner=owner,
         name=name,
         is_public=is_public,
+        is_private=is_private,
         possibly_private=possibly_private,
     )
 
