@@ -64,7 +64,10 @@ async def probe_repository_endpoint(
 ) -> ProbeResult:
     """Probe a repository URL to check accessibility and extract metadata."""
     _set_session_cookie(response, browser_session.id)
-    result = await probe_repo(db, browser_session, body.url)
+    try:
+        result = await probe_repo(db, browser_session, body.url)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return result
 
 

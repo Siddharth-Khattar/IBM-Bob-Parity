@@ -19,21 +19,27 @@ from app.vcs.gitlab import GitLabAdapter
 
 _logger = get_logger("app.services.repo_service")
 
-_REPO_URL_PATTERN = re.compile(r"^https?://(github\.com|gitlab\.com)/([^/]+)/([^/]+?)(?:\.git)?/?$")
+_GITHUB_URL_PATTERN = re.compile(r"^https?://github\.com/([^/]+)/([^/]+?)(?:\.git)?/?$")
+_GITLAB_URL_PATTERN = re.compile(r"^https?://gitlab\.com/(.+)/([^/]+?)(?:\.git)?/?$")
 
 
 def parse_repo_url(url: str) -> tuple[str, str, str]:
     """Extract (provider, owner, name) from a GitHub or GitLab repository URL.
 
+    GitHub URLs are always two-segment: github.com/owner/repo.
+    GitLab URLs support nested groups: gitlab.com/group/subgroup/.../project.
+
     Raises ValueError if the URL does not match expected patterns.
     """
-    match = _REPO_URL_PATTERN.match(url)
-    if not match:
-        raise ValueError(f"Unsupported repository URL format: {url}")
+    gh_match = _GITHUB_URL_PATTERN.match(url)
+    if gh_match:
+        return "github", gh_match.group(1), gh_match.group(2)
 
-    domain, owner, name = match.group(1), match.group(2), match.group(3)
-    provider = "github" if "github.com" in domain else "gitlab"
-    return provider, owner, name
+    gl_match = _GITLAB_URL_PATTERN.match(url)
+    if gl_match:
+        return "gitlab", gl_match.group(1), gl_match.group(2)
+
+    raise ValueError(f"Unsupported repository URL format: {url}")
 
 
 def get_vcs_adapter(provider: str, token: str | None = None) -> VCSAdapter:
