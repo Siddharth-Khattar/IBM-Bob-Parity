@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### VCS Integration
 
-- [ ] **VCS-01**: User can connect GitHub account through OAuth/app installation flow with server-side token storage
-- [ ] **VCS-02**: User can connect GitLab account through OAuth flow with server-side token storage
-- [ ] **VCS-03**: User can authorize specific repositories before any scan starts
+- [ ] **VCS-01**: User can provide a public repository URL and initiate scanning without any account creation or authentication
+- [ ] **VCS-02**: User can authenticate via GitHub OAuth when scanning private GitHub repositories (no separate account required)
+- [ ] **VCS-03**: User can authenticate via GitLab OAuth when scanning private GitLab repositories (no separate account required)
 - [ ] **VCS-04**: User can select which source types to scan per repository (code, PRs/MRs, reviews, issues, commits, docs/wiki, pipelines)
 - [ ] **VCS-05**: System uses a provider-neutral adapter layer so extraction pipeline is VCS-agnostic
 
@@ -27,7 +27,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **EXTR-01**: Multi-agent extraction pipeline produces typed memory records (Decision, Rejected Approach, Pattern, Anti-Pattern, Bug Lesson, Review Rule, Architecture Constraint, Pipeline Lesson, Ownership Note, Convention, Risk)
 - [ ] **EXTR-02**: Every extracted memory has source-backed evidence with artifact references, evidence spans, and confidence scoring (Low/Medium/High)
 - [ ] **EXTR-03**: High confidence requires explicit evidence or corroboration; missing/synthetic primary sources block High confidence
-- [ ] **EXTR-04**: Extracted memories become active by default while remaining visually distinct by confidence level
+- [ ] **EXTR-04**: Extracted memories become active by default after passing source health checks and schema validation (no manual review queue), while remaining visually distinct by confidence level
 - [ ] **EXTR-05**: User can inspect which extraction agent produced each memory and from which source artifacts
 
 ### Memory Management
@@ -96,6 +96,9 @@ Explicitly excluded. Documented to prevent scope creep.
 
 ## Implementation Notes
 
+- **No user accounts:** MVP has no registration, login, or session management. Users provide repo URLs directly. OAuth flows are triggered only for private repository access. Server-side session (cookie/token) ties OAuth grants to the browser session without requiring account creation.
+- **Active by default:** Memories pass source health validation and schema checks before activation. "Active" means visible and interactive, not "fully trusted." Confidence bands (Low/Med/High) communicate trust level. No manual review queue gating activation.
+- **Diagram interaction:** Node clicks open an in-app detail sidebar (source refs, attached memories, confidence). "Open in VCS" is a secondary action within the sidebar.
 - **Decision Timeline UI:** When this feature reaches implementation, the user must be consulted for specific UI design or component choice before building.
 - **Deduplication UX:** Should be primarily automated (agent-driven reconciliation) with user able to confirm-all or review individual decisions.
 
@@ -105,40 +108,40 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| VCS-01 | — | Pending |
-| VCS-02 | — | Pending |
-| VCS-03 | — | Pending |
-| VCS-04 | — | Pending |
-| VCS-05 | — | Pending |
-| SCAN-01 | — | Pending |
-| SCAN-02 | — | Pending |
-| SCAN-03 | — | Pending |
-| SCAN-04 | — | Pending |
-| EXTR-01 | — | Pending |
-| EXTR-02 | — | Pending |
-| EXTR-03 | — | Pending |
-| EXTR-04 | — | Pending |
-| EXTR-05 | — | Pending |
-| MEM-01 | — | Pending |
-| MEM-02 | — | Pending |
-| MEM-03 | — | Pending |
-| MEM-04 | — | Pending |
-| MEM-05 | — | Pending |
-| DASH-01 | — | Pending |
-| DASH-02 | — | Pending |
-| DASH-03 | — | Pending |
-| DASH-04 | — | Pending |
-| DASH-05 | — | Pending |
-| OBS-01 | — | Pending |
-| OBS-02 | — | Pending |
-| OBS-03 | — | Pending |
-| OBS-04 | — | Pending |
+| VCS-01 | Phase 1 | Pending |
+| VCS-02 | Phase 1 | Pending |
+| VCS-03 | Phase 1 | Pending |
+| VCS-04 | Phase 1 | Pending |
+| VCS-05 | Phase 1 | Pending |
+| SCAN-01 | Phase 1 | Pending |
+| SCAN-02 | Phase 2 | Pending |
+| SCAN-03 | Phase 6 | Pending |
+| SCAN-04 | Phase 6 | Pending |
+| EXTR-01 | Phase 3 | Pending |
+| EXTR-02 | Phase 3 | Pending |
+| EXTR-03 | Phase 3 | Pending |
+| EXTR-04 | Phase 3 | Pending |
+| EXTR-05 | Phase 3 | Pending |
+| MEM-01 | Phase 4 | Pending |
+| MEM-02 | Phase 4 | Pending |
+| MEM-03 | Phase 4 | Pending |
+| MEM-04 | Phase 4 | Pending |
+| MEM-05 | Phase 4 | Pending |
+| DASH-01 | Phase 5 | Pending |
+| DASH-02 | Phase 5 | Pending |
+| DASH-03 | Phase 5 | Pending |
+| DASH-04 | Phase 6 | Pending |
+| DASH-05 | Phase 6 | Pending |
+| OBS-01 | Phase 2 | Pending |
+| OBS-02 | Phase 5 | Pending |
+| OBS-03 | Phase 5 | Pending |
+| OBS-04 | Phase 2 | Pending |
 
 **Coverage:**
 - v1 requirements: 28 total
-- Mapped to phases: 0
-- Unmapped: 28 ⚠️
+- Mapped to phases: 28
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-05-16*
-*Last updated: 2026-05-16 after initial definition*
+*Last updated: 2026-05-16 after roadmap creation*

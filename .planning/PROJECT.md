@@ -99,6 +99,9 @@ The PRD provides specific MVP decisions:
 | Diagrams are auto-generated and immutable in MVP | Two-way diagram editing is outside the core knowledge extraction loop and could distract from trust in generated outputs | Pending |
 | PostgreSQL is the primary store with JSONB, pg_trgm, and pgvector | This keeps structured querying, flexible memory payloads, text search, and semantic retrieval in one operational system | Pending |
 | MCP and organization memory are deferred to Phase 1.5 | Programmatic and cross-repo memory access need a validated single-repo foundation first | Pending |
+| No user accounts in MVP | Users provide repo URLs directly; OAuth only when private access needed. No registration, login, or session management overhead. MVP validates extraction, not user lifecycle. | Pending |
+| Diagram clicks open sidebar, VCS secondary | Clicking a diagram node opens an in-app detail sidebar showing source refs, attached memories, and confidence. "Open in VCS" is a secondary action within the sidebar. | Pending |
+| Memories are active after basic validation | "Active by default" means memories pass source health checks and schema validation before becoming visible, but don't require a manual review queue. Confidence differentiates trust level visually. | Pending |
 
 ## Evolution
 
