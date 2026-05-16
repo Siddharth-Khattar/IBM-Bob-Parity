@@ -33,7 +33,8 @@
     "pr_body_sections": []
   },
   "hooks": {
-    "context_warnings": true
+    "context_warnings": true,
+    "reject_coauthor": true
   },
   "project_code": null,
   "phase_naming": "sequential",

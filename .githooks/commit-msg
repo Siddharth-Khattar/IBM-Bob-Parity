@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+# ABOUTME: Rejects commit messages that contain Co-authored-by trailers (GSD single-author policy).
+# ABOUTME: Delegates to .claude/hooks/gsd-commit-msg.sh when present.
+
+set -eu
+
+repo_root="$(git rev-parse --show-toplevel)"
+hook="$repo_root/.claude/hooks/gsd-commit-msg.sh"
+
+if [ -x "$hook" ]; then
+  exec "$hook" "$@"
+fi
+
+exit 0

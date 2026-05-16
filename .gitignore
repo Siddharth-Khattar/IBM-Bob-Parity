@@ -50,6 +50,7 @@ coverage/
 
 # Misc
 .claude
+CLAUDE.md
 .codex
 .cursor
 .gemini
