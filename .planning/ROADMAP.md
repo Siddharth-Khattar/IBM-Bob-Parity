@@ -13,7 +13,7 @@ Parity-Explore transforms authorized repositories into structured knowledge base
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation & Authorization** - Durable data model, OAuth VCS connections, repository authorization, and source artifact persistence
+- [x] **Phase 1: Foundation & Authorization** - Durable data model, OAuth VCS connections, repository authorization, and source artifact persistence
 - [ ] **Phase 2: Ingestion & Event Streaming** - Bounded scan execution, provider-neutral artifact fetching, SSE event pipeline with reconnection
 - [ ] **Phase 3: Extraction Pipeline** - Multi-agent memory extraction with typed outputs, evidence spans, confidence scoring, and agent traceability
 - [ ] **Phase 4: Memory Reconciliation & Curation** - Deduplication, inline curation actions, bulk operations, and full-text search
@@ -49,7 +49,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — GitLab OAuth flow, GitLab VCS adapter, scan history display (VCS-03)
+- [x] 01-03-PLAN.md — GitLab OAuth flow, GitLab VCS adapter, scan history display (VCS-03)
 
 ### Phase 2: Ingestion & Event Streaming
 
@@ -167,7 +167,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Authorization | 2/3 | In progress | - |
+| 1. Foundation & Authorization | 3/3 | Complete | 2026-05-16 |
 | 2. Ingestion & Event Streaming | 0/3 | Not started | - |
 | 3. Extraction Pipeline | 0/3 | Not started | - |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |

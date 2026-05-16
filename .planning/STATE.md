@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-05-16T17:45:12Z"
-last_activity: 2026-05-16 -- Plan 01-02 executed (GitHub OAuth flow)
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-05-16T17:56:14Z"
+last_activity: 2026-05-16 -- Plan 01-03 executed (GitLab OAuth, adapter, scan history)
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -25,30 +25,30 @@ See: .planning/PROJECT.md (updated 2026-05-16)
 
 ## Current Position
 
-Phase: 1 of 6 (Foundation & Authorization)
-Plan: 2 of 3 in current phase
-Status: Plan 02 complete, ready for Plan 03
-Last activity: 2026-05-16 -- Plan 01-02 executed (GitHub OAuth flow)
+Phase: 1 of 6 (Foundation & Authorization) - COMPLETE
+Plan: 3 of 3 in current phase (all complete)
+Status: Phase 1 complete, ready for Phase 2
+Last activity: 2026-05-16 -- Plan 01-03 executed (GitLab OAuth, adapter, scan history)
 
-Progress: [######----] 67%
+Progress: [##########] 100% (Phase 1)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 2
-- Average duration: 10.5 min
-- Total execution time: 0.35 hours
+- Total plans completed: 3
+- Average duration: 9.3 min
+- Total execution time: 0.47 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01 | 2/3 | 21 min | 10.5 min |
+| 01 | 3/3 | 28 min | 9.3 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 15 min, 6 min
+- Last 5 plans: 15 min, 6 min, 7 min
 - Trend: accelerating
 
 *Updated after each plan completion*
@@ -71,6 +71,9 @@ Recent decisions affecting current work:
 - Two-cookie pattern: Starlette SessionMiddleware for OAuth CSRF, parity_session for durable state
 - Session rotation creates new row, old row left intact for in-flight requests
 - is_private added to ProbeResult for post-OAuth private repo accessibility signal
+- GitLab OAuth uses read_api scope (not read_repository) for full REST API access
+- GitLab probe handles both 403 and 404 as possibly_private (defensive approach)
+- Scan history limited to 10 most recent repos per session, hidden when actively scanning
 
 ### Pending Todos
 
@@ -80,7 +83,6 @@ None yet.
 
 - Cloud SQL Postgres 18 pgvector extension availability needs verification in target region (Phase 6 dependency)
 - SSE through Cloud Run load balancer may throttle; polling fallback designed but needs production testing (Phase 2)
-- GitLab adapter parity less thoroughly researched than GitHub (Phase 1)
 
 ## Deferred Items
 
@@ -92,6 +94,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-16T17:45:12Z
-Stopped at: Completed 01-02-PLAN.md
-Resume file: .planning/phases/01-foundation-authorization/01-02-SUMMARY.md
+Last session: 2026-05-16T17:56:14Z
+Stopped at: Completed 01-03-PLAN.md (Phase 1 complete)
+Resume file: .planning/phases/01-foundation-authorization/01-03-SUMMARY.md
