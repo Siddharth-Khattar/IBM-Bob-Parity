@@ -30,6 +30,14 @@ oauth.register(
     access_token_url="https://github.com/login/oauth/access_token",
     client_kwargs={"scope": "repo"},
 )
+oauth.register(
+    name="gitlab",
+    client_id=_settings.gitlab_client_id,
+    client_secret=_settings.gitlab_client_secret,
+    authorize_url="https://gitlab.com/oauth/authorize",
+    access_token_url="https://gitlab.com/oauth/token",
+    client_kwargs={"scope": "read_api"},
+)
 
 # Cookie config shared between start and callback
 _COOKIE_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
@@ -82,8 +90,11 @@ async def oauth_callback(
     token = await client.authorize_access_token(request)
     access_token: str = token["access_token"]
 
-    # Persist token on the current session row
-    await session_service.store_github_token(db, browser_session, access_token)
+    # Persist token on the current session row (provider-specific storage)
+    if provider == "github":
+        await session_service.store_github_token(db, browser_session, access_token)
+    elif provider == "gitlab":
+        await session_service.store_gitlab_token(db, browser_session, access_token)
 
     # Rotate session to prevent session fixation (T-02-02)
     new_session = await session_service.rotate_session(db, browser_session)

@@ -15,6 +15,7 @@ from app.logging import get_logger
 from app.schemas.repository import ProbeResult
 from app.vcs.adapter import VCSAdapter
 from app.vcs.github import GitHubAdapter
+from app.vcs.gitlab import GitLabAdapter
 
 _logger = get_logger("app.services.repo_service")
 
@@ -39,7 +40,9 @@ def get_vcs_adapter(provider: str, token: str | None = None) -> VCSAdapter:
     """Factory returning the appropriate VCS adapter for the given provider."""
     if provider == "github":
         return GitHubAdapter()
-    raise NotImplementedError(f"VCS adapter for '{provider}' is not yet implemented (GitLab: Plan 03).")
+    if provider == "gitlab":
+        return GitLabAdapter()
+    raise NotImplementedError(f"VCS adapter for '{provider}' is not yet implemented.")
 
 
 async def probe_repo(

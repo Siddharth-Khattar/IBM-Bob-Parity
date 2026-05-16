@@ -71,7 +71,9 @@ async def get_artifact_counts_endpoint(
     if repo is None or repo.session_id != browser_session.id:
         raise HTTPException(status_code=404, detail="Repository not found.")
 
-    access_token = browser_session.github_access_token if repo.provider == "github" else None
+    access_token = (
+        browser_session.github_access_token if repo.provider == "github" else browser_session.gitlab_access_token
+    )
     adapter = get_vcs_adapter(repo.provider, access_token)
     counts = await adapter.get_artifact_counts(repo.owner, repo.name, access_token)
 

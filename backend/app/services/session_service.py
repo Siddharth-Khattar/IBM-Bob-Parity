@@ -26,6 +26,16 @@ async def store_github_token(db: AsyncSession, session: BrowserSession, token: s
     _logger.info("github_token_stored", session_id=str(session.id))
 
 
+async def store_gitlab_token(db: AsyncSession, session: BrowserSession, token: str) -> None:
+    """Persist a GitLab OAuth access token on an existing session row.
+
+    Mirrors store_github_token exactly; the caller owns the commit.
+    """
+    session.gitlab_access_token = token
+    db.add(session)
+    _logger.info("gitlab_token_stored", session_id=str(session.id))
+
+
 async def rotate_session(db: AsyncSession, old_session: BrowserSession) -> BrowserSession:
     """Create a new BrowserSession copying OAuth tokens from the old one.
 
