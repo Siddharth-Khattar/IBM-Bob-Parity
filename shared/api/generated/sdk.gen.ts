@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, LivenessProbeData, LivenessProbeResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses } from './types.gen';
+import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,28 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: Record<string, unknown>;
 };
+
+/**
+ * Start Oauth
+ *
+ * Initiate OAuth authorization code flow for the given provider.
+ *
+ * Stores the repo URL and redirect target in the Starlette session cookie
+ * (short-lived CSRF state) so the callback can recover them. The parity_session
+ * cookie (PostgreSQL-backed) is a separate mechanism for durable session state.
+ */
+export const startOAuth = <ThrowOnError extends boolean = false>(options: Options<StartOAuthData, ThrowOnError>) => (options.client ?? client).get<StartOAuthResponses, StartOAuthErrors, ThrowOnError>({ url: '/api/v1/auth/{provider}/start', ...options });
+
+/**
+ * Oauth Callback
+ *
+ * Handle OAuth callback after user approves on the provider site.
+ *
+ * Exchanges the authorization code for an access token via Authlib, stores
+ * the token in the BrowserSession row, rotates the session to prevent fixation,
+ * and redirects back to the app with the repo URL pre-filled.
+ */
+export const oauthCallback = <ThrowOnError extends boolean = false>(options: Options<OauthCallbackData, ThrowOnError>) => (options.client ?? client).get<OauthCallbackResponses, OauthCallbackErrors, ThrowOnError>({ url: '/api/v1/auth/{provider}/callback', ...options });
 
 /**
  * Probe Repository Endpoint

@@ -14,6 +14,39 @@ from app.logging import get_logger
 _logger = get_logger("app.services.session_service")
 
 
+async def store_github_token(db: AsyncSession, session: BrowserSession, token: str) -> None:
+    """Persist a GitHub OAuth access token on an existing session row.
+
+    The session is already tracked by SQLAlchemy, so db.add() ensures
+    dirty-state detection picks up the attribute change. The caller (or
+    the request-level get_session dependency) owns the commit.
+    """
+    session.github_access_token = token
+    db.add(session)
+    _logger.info("github_token_stored", session_id=str(session.id))
+
+
+async def rotate_session(db: AsyncSession, old_session: BrowserSession) -> BrowserSession:
+    """Create a new BrowserSession copying OAuth tokens from the old one.
+
+    Session rotation after OAuth prevents session fixation attacks (T-02-02).
+    The old session row is left intact (no deletion) so in-flight requests
+    referencing the old cookie still resolve to a valid row until they expire.
+    """
+    new_session = BrowserSession(
+        github_access_token=old_session.github_access_token,
+        gitlab_access_token=old_session.gitlab_access_token,
+    )
+    db.add(new_session)
+    await db.flush()
+    _logger.info(
+        "session_rotated",
+        old_session_id=str(old_session.id),
+        new_session_id=str(new_session.id),
+    )
+    return new_session
+
+
 async def get_or_create_session(db: AsyncSession, session_id: str | None) -> BrowserSession:
     """Return existing session row or create a fresh one.
 

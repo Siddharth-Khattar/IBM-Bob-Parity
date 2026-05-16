@@ -150,6 +150,67 @@ export type ValidationError = {
     };
 };
 
+export type StartOAuthData = {
+    body?: never;
+    path: {
+        /**
+         * Provider
+         */
+        provider: string;
+    };
+    query?: {
+        /**
+         * Repo Url
+         */
+        repo_url?: string;
+    };
+    url: '/api/v1/auth/{provider}/start';
+};
+
+export type StartOAuthErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartOAuthError = StartOAuthErrors[keyof StartOAuthErrors];
+
+export type StartOAuthResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type OauthCallbackData = {
+    body?: never;
+    path: {
+        /**
+         * Provider
+         */
+        provider: string;
+    };
+    query?: never;
+    url: '/api/v1/auth/{provider}/callback';
+};
+
+export type OauthCallbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OauthCallbackError = OauthCallbackErrors[keyof OauthCallbackErrors];
+
+export type OauthCallbackResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
 export type ProbeRepositoryData = {
     body: ProbeRequest;
     path?: never;
