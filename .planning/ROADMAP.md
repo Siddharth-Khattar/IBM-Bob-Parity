@@ -45,7 +45,7 @@ Plans:
 **Depends on**: Phase 1
 **Requirements**: SCAN-02, OBS-01, OBS-04
 **Success Criteria** (what must be TRUE):
-  1. User can initiate a scan with configurable depth (defaulting to 3 months) and see artifacts being fetched from the authorized repository
+  1. User can initiate a scan with configurable depth (defaulting to ~20 recent PRs/MRs and ~30 recent commits) and see artifacts being fetched from the authorized repository
   2. System streams scan lifecycle events to the browser via SSE, and the frontend renders progress updates in real time
   3. Dropped browser sessions can reconnect and rebuild state from a snapshot plus missed events (after=event_id pattern)
 **Plans**: TBD

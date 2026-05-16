@@ -18,7 +18,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Ingestion & Scanning
 
 - [ ] **SCAN-01**: System persists durable raw source artifacts with provider, type, external ID, URL, timestamps, content hash, and fetch health before extraction begins
-- [ ] **SCAN-02**: User can initiate a bounded initial scan (default 3-month depth) with configurable source depth
+- [ ] **SCAN-02**: User can initiate a bounded initial scan (defaulting to ~20 recent PRs/MRs and ~30 recent commits) with configurable source depth
 - [ ] **SCAN-03**: System tracks per-source incremental scan cursors (last PR/MR, commit SHA, issue update time, pipeline page, wiki revision, code tree hash)
 - [ ] **SCAN-04**: System can run incremental scans as repository artifacts change, detecting new and updated sources
 
@@ -101,6 +101,10 @@ Explicitly excluded. Documented to prevent scope creep.
 - **Diagram interaction:** Node clicks open an in-app detail sidebar (source refs, attached memories, confidence). "Open in VCS" is a secondary action within the sidebar.
 - **Decision Timeline UI:** When this feature reaches implementation, the user must be consulted for specific UI design or component choice before building.
 - **Deduplication UX:** Should be primarily automated (agent-driven reconciliation) with user able to confirm-all or review individual decisions.
+- **Demo scale**: MVP targets ~150 commits, ~200 PRs/MRs per repository. Architecture optimizes for scanning speed over deep processing. No scan budgeting, sharding, or large-scale rate limit handling needed.
+- **Pre-extraction filtering**: VCS adapter layer filters bot comments (Dependabot, Renovate, CI bots), trivial PRs (<10 changed lines with no discussion), and auto-generated diff content (lockfiles, generated code) before any content reaches the extraction pipeline.
+- **Curated LLM input**: Extraction agents receive discussion threads, metadata, and diff stats rather than full raw diffs. Full code diffs are not stored or processed since decision signal lives in conversations.
+- **Recency-biased scanning**: Default first pass analyzes the last ~20 PRs/MRs and ~30 commits rather than the full history. Recent activity has the highest decision signal and keeps initial scans fast. Deeper historical analysis is available on demand.
 
 ## Traceability
 

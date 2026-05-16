@@ -63,7 +63,7 @@ The repository is currently a brownfield scaffold. The codebase map in `.plannin
 
 The PRD provides specific MVP decisions:
 
-- Default scan depth starts with the last 3 months.
+- Default scan depth is recency-based (~20 recent PRs/MRs and ~30 recent commits) rather than time-window-based. Deeper historical analysis available on demand.
 - The orchestration graph groups by agent type rather than rendering one node per artifact.
 - Confidence is shown as Low, Medium, and High visual indicators with color coding.
 - Decision Timeline entries show title and a short summary by default, with expansion for full memory detail.
@@ -83,6 +83,9 @@ The PRD provides specific MVP decisions:
 - **Diagram rendering**: Mermaid.js is the diagram output format, and generated nodes must validate against real repository files, directories, or external services.
 - **Runtime feedback**: Long scans need transparent progress through a live orchestration view, since a passive loading screen would make users question whether the scan is stuck.
 - **Scaffold debt**: Existing stale item-demo references, broken `/app` affordances, and missing generated item SDK symbols need to be cleaned up or avoided before product routing depends on them.
+- **Demo scale**: MVP targets repositories with approximately 150 commits and 200 PRs/MRs. Architecture should optimize for scanning speed and quick accurate analysis over deep or extensive processing. The product needs to work reliably for a couple of users with low-to-moderate git usage.
+- **LLM efficiency**: Extraction agents receive curated, high-value content rather than raw data dumps. Pre-filtering at the VCS adapter layer removes bot comments, trivial PRs, and auto-generated files before any LLM processing. Discussion threads and metadata carry the richest decision signal, while full raw diffs are unnecessary for memory extraction.
+- **Recency bias**: Default scans analyze the most recent activity (~20 PRs/MRs, ~30 commits) rather than the full repository history. Recent artifacts carry the highest decision signal and keep initial scans fast. Deeper historical analysis is available on demand.
 
 ## Key Decisions
 
@@ -94,7 +97,7 @@ The PRD provides specific MVP decisions:
 | MVP focuses on single-repository memory extraction | Single-repo quality is the narrowest credible way to prove extraction, provenance, dashboard, curation, and diagrams | Pending |
 | Memories are active by default | The knowledge base should become useful without requiring users to approve every item first | Pending |
 | Confidence is visual Low/Medium/High rather than numeric-first | Users need quick trust signals without having to interpret raw scores | Pending |
-| Default scan depth is last 3 months | A bounded first run balances speed, VCS rate limits, and enough recent signal for a compelling demo | Pending |
+| Default scan depth is recency-based (~20 PRs, ~30 commits) | Recent activity carries the highest decision signal and keeps first scans fast. Supersedes the earlier 3-month time-window approach with artifact-count-based depth. Deeper on demand. | Pending |
 | Orchestration view groups by agent type | Grouped nodes keep large scans understandable while still showing progress and streaming details in a sidebar | Pending |
 | Diagrams are auto-generated and immutable in MVP | Two-way diagram editing is outside the core knowledge extraction loop and could distract from trust in generated outputs | Pending |
 | PostgreSQL is the primary store with JSONB, pg_trgm, and pgvector | This keeps structured querying, flexible memory payloads, text search, and semantic retrieval in one operational system | Pending |
@@ -102,6 +105,10 @@ The PRD provides specific MVP decisions:
 | No user accounts in MVP | Users provide repo URLs directly; OAuth only when private access needed. No registration, login, or session management overhead. MVP validates extraction, not user lifecycle. | Pending |
 | Diagram clicks open sidebar, VCS secondary | Clicking a diagram node opens an in-app detail sidebar showing source refs, attached memories, and confidence. "Open in VCS" is a secondary action within the sidebar. | Pending |
 | Memories are active after basic validation | "Active by default" means memories pass source health checks and schema validation before becoming visible, but don't require a manual review queue. Confidence differentiates trust level visually. | Pending |
+| Pre-extraction filtering at adapter layer | Bot comments, trivial PRs, and auto-generated content filtered before LLM processing. Saves token cost and improves extraction signal-to-noise. Based on research into LORE's approach where unfiltered content degraded quality. | Pending |
+| Demo-scale architecture (~150 commits, ~200 PRs) | MVP proves the extraction-to-dashboard loop at modest scale. Large-scale optimizations (scan budgets, transient storage TTL, sharding) deferred until the core value is validated. | Pending |
+| Curated LLM input over raw dumps | Extractors receive discussion threads, metadata, and diff stats rather than full raw diffs. Decisions live in conversations, not code changes. Optimizes for speed and accuracy. | Pending |
+| Recency-biased default scan depth (~20 PRs, ~30 commits) | Recent activity carries the highest decision signal. First-pass scans stay fast and focused. Deeper historical analysis available on demand but not the default path. | Pending |
 
 ## Evolution
 

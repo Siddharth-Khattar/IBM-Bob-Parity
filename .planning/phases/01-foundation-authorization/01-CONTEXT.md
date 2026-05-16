@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-Users can provide a public or private repository URL through a single input field, authenticate via GitHub or GitLab OAuth when private access is needed, select which source types to scan using visual icon-card toggles, and the system durably persists raw source artifacts in PostgreSQL ready for extraction. This phase also establishes the anonymous session model (database-backed, no user accounts) and the provider-neutral VCS adapter layer.
+Users can provide a public or private repository URL through a single input field, authenticate via GitHub or GitLab OAuth when private access is needed, select which source types to scan using visual icon-card toggles, and the system durably persists raw source artifacts in PostgreSQL ready for extraction. This phase also establishes the anonymous session model (database-backed, no user accounts) and the provider-neutral VCS adapter layer. The system is scoped for demo-scale repositories (~150 commits, ~200 PRs) and optimizes for scanning speed and accurate analysis over deep or extensive processing.
 
 </domain>
 
@@ -36,6 +36,13 @@ Users can provide a public or private repository URL through a single input fiel
 - **D-14:** Source code stored as file tree + metadata only (directory structure, file names, sizes, languages). No actual file contents.
 - **D-15:** Tiered content depth by artifact type: Issues get full content (title + body + all comments). Commits get full content (message + diff stats, not full diffs). Wiki/docs get full page content. Pipelines get metadata + status only.
 - **D-16:** JSONB payload for artifact content storage. Common columns (provider, type, external_id, url, timestamps, content_hash) as typed relational columns. Actual content as a JSONB blob since each artifact type has a different content shape.
+
+### Scale and Processing Strategy
+- **D-17:** Demo-scale target: ~150 commits, ~200 PRs/MRs per repository. No scan budgeting, sharding, or large-scale rate limit handling needed at this scale.
+- **D-18:** Pre-extraction filtering at the VCS adapter layer. Before content reaches the extraction pipeline, filter out: bot-authored comments (Dependabot, Renovate, CI bots), trivial PRs with fewer than 10 changed lines and no discussion, and auto-generated files in diffs (lockfiles, generated code). This filtering belongs in the provider adapter, not the extraction agents.
+- **D-19:** Curated LLM input over raw dumps. Extraction agents receive discussion threads, metadata, and diff stats rather than full raw diffs. Decision signal lives in PR conversations and issue discussions, not in code changes. Full diffs are unnecessary for memory extraction.
+- **D-20:** Optimize for scanning speed and quick accurate analysis. A complete scan of a demo-scale repo should feel fast (seconds to low minutes, not hours). Accuracy matters more than exhaustive coverage.
+- **D-21:** Recency-biased default scan depth. First pass analyzes the last ~20 PRs/MRs and last ~30 commits rather than the full repository history. Recent activity carries the highest decision signal and keeps initial scans fast. Deeper historical analysis is available on demand but not the default.
 
 ### Claude's Discretion
 No areas were deferred to Claude's discretion. All decisions were made explicitly.
@@ -103,6 +110,8 @@ No areas were deferred to Claude's discretion. All decisions were made explicitl
 - Icon cards for source types should feel premium, not like a plain checkbox list
 - Estimated artifact counts give users confidence about what they're about to scan
 - Scan history creates stickiness: returning users see their repos without having to re-enter URLs
+- Demo needs to be reliable above all: a scan that finishes quickly and produces accurate, well-sourced memories is better than one that tries to process everything
+- Pre-filtering bot noise and trivial PRs is the highest-value optimization since it reduces LLM cost while improving extraction signal quality
 
 </specifics>
 
