@@ -93,13 +93,21 @@ Plans:
   4. Memories pass source health validation and schema checks before activation (no manual review queue); active memories are visually differentiated by confidence level
   5. User can inspect which extraction agent produced each memory and trace back to the originating source artifacts
 
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
 
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — ORM models (Memory + ExtractionRun), LLM provider protocol with OpenAI implementation, token chunker, DecisionAgent specialist (EXTR-01, EXTR-02, EXTR-03, EXTR-05)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 03-02-PLAN.md — All 6 specialist agents, fan-out dispatcher, merge/dedup/activation gate, extraction service with scan lifecycle integration and SSE events (EXTR-01, EXTR-02, EXTR-03, EXTR-04)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 03-03-PLAN.md — Memory API endpoints with provenance, frontend extraction progress display, confidence-differentiated UI (EXTR-04, EXTR-05)
 
 ### Phase 4: Memory Reconciliation & Curation
 
@@ -114,7 +122,7 @@ Plans:
   3. User can bulk select memories by type, scope, confidence range, or status and apply batch actions
   4. User can search memories by full text across titles, summaries, rationale, paths, source titles, and participants
 
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
 
@@ -136,7 +144,7 @@ Plans:
   4. User can watch a live Agent Orchestration View showing a grouped agent-type DAG with lifecycle statuses, artifact counters, and heartbeat indicators
   5. Agent Orchestration View includes a detail sidebar showing inputs, progress percentage, outputs, and entities scanned for each selected agent
 
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
 
 Plans:
@@ -159,7 +167,7 @@ Plans:
   3. System tracks per-source incremental scan cursors and can detect new or updated artifacts since the last scan
   4. User can trigger an incremental scan that picks up only changed artifacts, and stale or superseded memories are flagged accordingly
 
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
 
 Plans:
@@ -176,7 +184,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Authorization | 3/3 | Complete | 2026-05-16 |
-| 2. Ingestion & Event Streaming | 2/3 | In progress | - |
+| 2. Ingestion & Event Streaming | 3/3 | Complete | 2026-05-16 |
 | 3. Extraction Pipeline | 0/3 | Not started | - |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
 | 5. Dashboard & Orchestration View | 0/4 | Not started | - |
