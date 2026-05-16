@@ -58,7 +58,12 @@ async def create_scan_endpoint(
     scan = await scan_service.create_scan(db, repository.id, body.source_types)
 
     # Ingest artifacts (updates scan.artifact_count and scan.status in-place)
-    access_token = browser_session.github_access_token if provider == "github" else None
+    if provider == "github":
+        access_token = browser_session.github_access_token
+    elif provider == "gitlab":
+        access_token = browser_session.gitlab_access_token
+    else:
+        access_token = None
     await scan_service.ingest_artifacts(db, scan, repository, body.source_types, access_token)
 
     return ScanRead.model_validate(scan)
