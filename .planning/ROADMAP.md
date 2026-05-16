@@ -73,7 +73,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02-PLAN.md — SSE streaming endpoint, snapshot API, and POST /scans async refactor (OBS-01, OBS-04, SCAN-02)
+- [x] 02-02-PLAN.md — SSE streaming endpoint, snapshot API, and POST /scans async refactor (OBS-01, OBS-04, SCAN-02)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -176,7 +176,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Authorization | 3/3 | Complete | 2026-05-16 |
-| 2. Ingestion & Event Streaming | 0/3 | Not started | - |
+| 2. Ingestion & Event Streaming | 2/3 | In progress | - |
 | 3. Extraction Pipeline | 0/3 | Not started | - |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
 | 5. Dashboard & Orchestration View | 0/4 | Not started | - |
