@@ -789,19 +789,19 @@ return response
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **GitLab private project probe response code**
+1. **GitLab private project probe response code** — RESOLVED: handle both 403 and 404 as possibly_private (implemented in Plan 01-03 Task 1)
    - What we know: GitHub returns 404. GitLab documentation says "unauthenticated access to private project fails" but does not state the exact status code.
    - What's unclear: Whether GitLab returns 403 or 404 for unauthenticated private project access.
    - Recommendation: Test with a real private GitLab project in dev. Handle both 403 and 404 as "possibly private" in the probe response, offering OAuth in both cases. [STATE.md also flags "GitLab adapter parity less thoroughly researched than GitHub"]
 
-2. **GitHub Actions token as access token**
+2. **GitHub Actions token as access token** — RESOLVED: use `repo` scope as the minimum OAuth App scope (Plan 01-02 Task 1)
    - What we know: GitHub OAuth `repo` scope grants read + write access to private repos.
    - What's unclear: Whether there is a way to request read-only private repo access via GitHub OAuth Apps (there does not appear to be a `repo:read` scope).
    - Recommendation: Use `repo` scope as documented. Inform users clearly during OAuth that the app requests repo access. Consider GitHub Apps (vs OAuth Apps) as a future upgrade path for finer-grained read-only scopes.
 
-3. **Starlette SessionMiddleware interaction with custom session cookie**
+3. **Starlette SessionMiddleware interaction with custom session cookie** — RESOLVED: two separate cookies serving different purposes (Plan 01-01 Task 1)
    - What we know: D-08 requires a PostgreSQL-backed session (not cookie-based). The OAuth flow needs `request.session` for CSRF state. These are two separate session mechanisms.
    - What's unclear: Whether Starlette's SessionMiddleware (cookie-only) needs to co-exist with a custom `parity_session` cookie reading from PostgreSQL.
    - Recommendation: Use Starlette `SessionMiddleware` only for the OAuth CSRF state (short-lived, cookie-only). Use a separate `parity_session` httpOnly cookie that maps to a `BrowserSession` PostgreSQL row for all durable user state and tokens. These are two different cookies serving different purposes.
