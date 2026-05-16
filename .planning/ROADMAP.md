@@ -63,13 +63,21 @@ Plans:
   2. System streams scan lifecycle events to the browser via SSE, and the frontend renders progress updates in real time
   3. Dropped browser sessions can reconnect and rebuild state from a snapshot plus missed events (after=event_id pattern)
 
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
 
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
-- [ ] 02-03: TBD
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — Scan event model, depth preset schema, and run_scan background task with SSE event emission (SCAN-02, OBS-01, OBS-04)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — SSE streaming endpoint, snapshot API, and POST /scans async refactor (OBS-01, OBS-04, SCAN-02)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 02-03-PLAN.md — Frontend depth chips, SSE hook with reconnect, progress view, and completion summary (SCAN-02, OBS-01, OBS-04)
 
 ### Phase 3: Extraction Pipeline
 
