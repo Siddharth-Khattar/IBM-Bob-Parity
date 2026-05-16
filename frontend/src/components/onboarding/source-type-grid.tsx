@@ -70,15 +70,21 @@ export function SourceTypeGrid({ value, onChange, counts }: SourceTypeGridProps)
               }
             }}
           >
-            <Icon className="size-6 text-foreground/80" />
+            <Icon className="size-5 text-ink/80" />
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">{source.label}</span>
-              {source.isStub && <span className="text-xs text-muted-foreground">Coming soon</span>}
+              <span className="text-[14px] font-medium leading-[1.40] text-ink">
+                {source.label}
+              </span>
+              {source.isStub && (
+                <span className="font-utility text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+                  Coming soon
+                </span>
+              )}
               {count !== undefined && count > 0 && (
                 <span
                   className={cn(
-                    "text-xs",
-                    source.isStub ? "text-muted-foreground/60" : "text-muted-foreground",
+                    "font-utility text-[11px] tracking-[0.08em]",
+                    source.isStub ? "text-ink-muted/60" : "text-ink-soft",
                   )}
                 >
                   ~{count.toLocaleString()}

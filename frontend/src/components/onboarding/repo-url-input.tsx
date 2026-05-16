@@ -68,10 +68,10 @@ export function RepoUrlInput({ onValidUrl, isProbing }: RepoUrlInputProps) {
                   <div
                     className={cn(
                       "absolute top-1/2 right-3 -translate-y-1/2",
-                      "flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground",
+                      "chip !py-1 !text-[10px]",
                     )}
                   >
-                    <GitBranch className="size-3.5" />
+                    <GitBranch className="size-3" />
                     <span className="capitalize">{provider}</span>
                   </div>
                 )}

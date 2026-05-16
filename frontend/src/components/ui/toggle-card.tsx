@@ -1,17 +1,18 @@
 // ABOUTME: Reusable toggle card primitive with selected/unselected visual variants.
-// ABOUTME: Uses cva for variant management and data-slot for debugging/targeting.
+// ABOUTME: Uses cva for variant management aligned with the design system surface-card recipe.
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
 const toggleCardVariants = cva(
-  "relative flex flex-col items-start gap-3 rounded-xl border p-4 transition-all cursor-pointer select-none",
+  "relative flex flex-col items-start gap-3 rounded-lg border p-4 transition-all duration-160 cursor-pointer select-none backdrop-blur-xl",
   {
     variants: {
       selected: {
-        true: "border-primary bg-primary/5 shadow-sm",
-        false: "border-border bg-card hover:border-primary/50",
+        true: "border-brand-soft-border bg-brand-soft shadow-[0_0_0_1px_rgba(34,56,204,0.12)] dark:border-brand-soft-border dark:bg-brand-soft",
+        false:
+          "border-white/70 bg-white/70 shadow-soft hover:-translate-y-px hover:shadow-card dark:border-white/8 dark:bg-surface-1/75",
       },
     },
     defaultVariants: { selected: false },

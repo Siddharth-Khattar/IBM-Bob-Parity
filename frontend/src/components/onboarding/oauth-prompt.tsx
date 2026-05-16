@@ -36,17 +36,13 @@ export function OAuthPrompt({ provider, repoUrl, className }: OAuthPromptProps) 
   return (
     <div
       data-slot="oauth-prompt"
-      className={cn(
-        "rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800",
-        "dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200",
-        className,
-      )}
+      className={cn("rounded-lg border border-warning/20 bg-warning-bg p-4", className)}
     >
       <div className="flex items-start gap-3">
-        <Lock className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <Lock className="mt-0.5 size-5 shrink-0 text-warning" />
         <div className="space-y-1">
-          <p className="font-medium">This repository appears to be private.</p>
-          <p className="text-amber-700 dark:text-amber-300">
+          <p className="text-[14px] font-medium text-ink">This repository appears to be private.</p>
+          <p className="text-[14px] leading-[1.40] text-ink-soft">
             Connect your {label} account to scan private repositories.
           </p>
         </div>

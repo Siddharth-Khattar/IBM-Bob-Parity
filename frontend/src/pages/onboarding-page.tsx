@@ -110,16 +110,16 @@ export function OnboardingPage() {
   }
 
   return (
-    <main className="grid min-h-svh place-items-center px-6 py-20" id="main-content">
+    <main className="grid min-h-svh place-items-center bg-canvas px-6 py-20" id="main-content">
       <section className="w-full max-w-2xl space-y-8">
-        <div className="space-y-2 text-center">
-          <p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">
+        <div className="space-y-3 text-center">
+          <p className="font-utility text-[11px] font-semibold uppercase tracking-[0.10em] text-ink-soft">
             Parity Explore
           </p>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="font-display text-[44px] font-semibold leading-[1.08] text-ink sm:text-[56px] sm:leading-[1.02]">
             Scan a repository
           </h1>
-          <p className="text-pretty text-muted-foreground">
+          <p className="text-[16px] leading-[1.60] text-ink-soft">
             Paste a public GitHub repository URL to extract structured knowledge from its history.
           </p>
         </div>
@@ -152,12 +152,14 @@ export function OnboardingPage() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-6"
             >
-              <div className="space-y-2">
-                <h2 className="text-lg font-medium">Choose source types</h2>
-                <p className="text-sm text-muted-foreground">
+              <div className="space-y-1.5">
+                <h2 className="text-[20px] font-semibold leading-[1.30] text-ink">
+                  Choose source types
+                </h2>
+                <p className="text-[15px] leading-[1.50] text-ink-soft">
                   Select which artifact types to scan. All types are enabled by default.
                 </p>
               </div>
@@ -191,19 +193,20 @@ export function OnboardingPage() {
         <AnimatePresence>
           {scanMutation.isSuccess && scanMutation.data && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-lg border border-green-200 bg-green-50 p-6 dark:border-green-800 dark:bg-green-950/30"
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-lg border border-success/20 bg-success-bg p-6"
             >
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 size-5 text-green-600 dark:text-green-400" />
+                <CheckCircle2 className="mt-0.5 size-5 text-success" />
                 <div className="space-y-1">
-                  <p className="font-medium text-green-800 dark:text-green-200">Scan complete</p>
-                  <p className="text-sm text-green-700 dark:text-green-300">
+                  <p className="text-[15px] font-medium text-success">Scan complete</p>
+                  <p className="text-[14px] leading-[1.40] text-ink-soft">
                     {scanMutation.data.artifact_count} artifacts collected from{" "}
                     {scanMutation.data.source_types.length} source types.
                   </p>
-                  <p className="text-xs text-green-600/80 dark:text-green-400/80">
+                  <p className="font-utility text-[11px] tracking-[0.08em] text-ink-muted">
                     Scan ID: {scanMutation.data.id}
                   </p>
                 </div>
@@ -214,9 +217,11 @@ export function OnboardingPage() {
 
         {/* Scan error feedback */}
         {scanMutation.isError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200">
-            <p className="font-medium">Scan failed</p>
-            <p className="mt-1">{scanMutation.error.message}</p>
+          <div className="rounded-lg border border-danger/20 bg-danger-bg p-4">
+            <p className="text-[14px] font-medium text-danger">Scan failed</p>
+            <p className="mt-1 text-[14px] leading-[1.40] text-ink-soft">
+              {scanMutation.error.message}
+            </p>
           </div>
         )}
       </section>
