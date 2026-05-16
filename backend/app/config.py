@@ -68,6 +68,16 @@ class Settings(BaseSettings):
         description="Gate /api/docs + /api/openapi.json; keep off in production.",
     )
 
+    # OAuth credentials — APP_* prefix inherited from model_config
+    github_client_id: str = Field(default="", description="GitHub OAuth App client ID.")
+    github_client_secret: str = Field(default="", description="GitHub OAuth App client secret.")
+    gitlab_client_id: str = Field(default="", description="GitLab OAuth App client ID.")
+    gitlab_client_secret: str = Field(default="", description="GitLab OAuth App client secret.")
+    session_secret_key: str = Field(
+        default="dev-insecure-secret-change-in-prod",
+        description="Secret key for Starlette SessionMiddleware cookie signing.",
+    )
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_cors(cls, value: object) -> object:
@@ -84,6 +94,12 @@ class Settings(BaseSettings):
                 "(postgresql+asyncpg://... in prod, sqlite+aiosqlite://... in tests)."
             )
         return value
+
+    @model_validator(mode="after")
+    def _reject_unsafe_session_secret(self) -> Self:
+        if self.environment is Environment.PRODUCTION and self.session_secret_key.startswith("dev-"):
+            raise ValueError("session_secret_key must be changed from the dev default in production.")
+        return self
 
     @model_validator(mode="after")
     def _reject_unsafe_production_settings(self) -> Self:

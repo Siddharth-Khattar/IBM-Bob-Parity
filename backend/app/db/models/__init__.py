@@ -1,4 +1,10 @@
 # ABOUTME: SQLAlchemy ORM models. Importing this package registers every model with the Declarative metadata.
 # ABOUTME: Add new model modules here so Alembic autogenerate sees them.
 
-__all__ = []
+from app.db.models.browser_session import BrowserSession
+from app.db.models.repository import Repository
+from app.db.models.scan import Scan
+from app.db.models.source_artifact import SourceArtifact
+from app.db.models.vcs_connection import VCSConnection
+
+__all__ = ["BrowserSession", "Repository", "Scan", "SourceArtifact", "VCSConnection"]

@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.v1 import api_router
 from app.config import Settings, get_settings
@@ -43,6 +44,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
+    # SessionMiddleware MUST be registered before other middleware.
+    # Starlette applies middleware in LIFO order; registering first means it runs outermost.
+    # Authlib's request.session requires SessionMiddleware to be active before OAuth callbacks.
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=resolved.session_secret_key,
+        https_only=resolved.environment != "local",
+    )
     app.add_middleware(RequestContextMiddleware)
     if resolved.cors_origins:
         app.add_middleware(

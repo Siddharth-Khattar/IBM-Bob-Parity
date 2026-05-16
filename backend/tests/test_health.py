@@ -54,12 +54,21 @@ async def test_cors_preflight_allows_configured_origin(settings: Settings) -> No
 
 def test_production_rejects_wildcard_cors() -> None:
     with pytest.raises(ValueError, match="cors_origins"):
-        Settings(environment=Environment.PRODUCTION, cors_origins=["*"], docs_enabled=False)
+        Settings(
+            environment=Environment.PRODUCTION,
+            cors_origins=["*"],
+            docs_enabled=False,
+            session_secret_key="production-safe-key-1234567890abcdef",
+        )
 
 
 def test_production_rejects_enabled_docs() -> None:
     with pytest.raises(ValueError, match="docs_enabled"):
-        Settings(environment=Environment.PRODUCTION, docs_enabled=True)
+        Settings(
+            environment=Environment.PRODUCTION,
+            docs_enabled=True,
+            session_secret_key="production-safe-key-1234567890abcdef",
+        )
 
 
 async def test_openapi_schema_is_available(client: AsyncClient) -> None:
