@@ -113,6 +113,60 @@
         }
       }
     },
+    "/api/v1/repos/": {
+      "get": {
+        "tags": [
+          "repos"
+        ],
+        "summary": "List Session Repositories Endpoint",
+        "description": "Return recently scanned repositories for the current browser session (D-04).",
+        "operationId": "listSessionRepositories",
+        "parameters": [
+          {
+            "name": "parity_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parity Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RepositoryRead"
+                  },
+                  "title": "Response Listsessionrepositories"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/repos/probe": {
       "post": {
         "tags": [
@@ -441,6 +495,57 @@
           "is_public"
         ],
         "title": "ProbeResult"
+      },
+      "RepositoryRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "is_private": {
+            "type": "boolean",
+            "title": "Is Private"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "provider",
+          "owner",
+          "name",
+          "url",
+          "is_private",
+          "created_at"
+        ],
+        "title": "RepositoryRead"
       },
       "ScanCreate": {
         "properties": {

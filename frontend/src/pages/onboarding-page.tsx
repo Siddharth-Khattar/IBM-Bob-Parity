@@ -1,15 +1,17 @@
 // ABOUTME: Main onboarding page where users paste a repo URL, select source types, and start a scan.
 // ABOUTME: Progressive disclosure: URL input always visible, source grid expands after probe success.
+import type { RepositoryRead } from "@shared/api/generated/types.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { getArtifactCounts, probeRepository } from "@/api/repos";
+import { getArtifactCounts, listScanHistory, probeRepository } from "@/api/repos";
 import { createScan } from "@/api/scans";
 import { OAuthPrompt } from "@/components/onboarding/oauth-prompt";
 import { RepoUrlInput } from "@/components/onboarding/repo-url-input";
+import { ScanHistoryList } from "@/components/onboarding/scan-history-list";
 import { SourceTypeGrid } from "@/components/onboarding/source-type-grid";
 import { Button } from "@/components/ui/button";
 
@@ -34,6 +36,17 @@ export function OnboardingPage() {
   // D-09: all 7 types selected by default
   // D-12: selections reset to all types per load, making them always re-configurable
   const [selectedSourceTypes, setSelectedSourceTypes] = useState<string[]>(ALL_SOURCE_TYPES);
+
+  // Scan history query (D-04): fetch previously scanned repos tied to this browser session
+  const { data: scanHistoryData } = useQuery({
+    queryKey: ["scan-history"],
+    queryFn: listScanHistory,
+    staleTime: 60_000,
+  });
+
+  const handleHistorySelect = useCallback((repo: RepositoryRead) => {
+    setSubmittedUrl(repo.url);
+  }, []);
 
   // D-06: Post-OAuth URL pre-fill. When the OAuth callback redirects back to /
   // with a repo_url query param, auto-fill the URL and trigger the probe.
@@ -113,6 +126,11 @@ export function OnboardingPage() {
 
         {/* D-01: Single URL input */}
         <RepoUrlInput onValidUrl={handleValidUrl} isProbing={isProbing} />
+
+        {/* D-04: Scan history for returning users - deprioritized once scanning is active */}
+        {!canProceed && scanHistoryData && scanHistoryData.length > 0 && (
+          <ScanHistoryList repos={scanHistoryData} onSelect={handleHistorySelect} />
+        )}
 
         {/* D-05: Inline OAuth prompt when probe returns possibly_private */}
         <AnimatePresence>

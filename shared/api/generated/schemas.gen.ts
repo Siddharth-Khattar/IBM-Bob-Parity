@@ -105,6 +105,58 @@ export const ProbeResultSchema = {
     title: 'ProbeResult'
 } as const;
 
+export const RepositoryReadSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        session_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Session Id'
+        },
+        provider: {
+            type: 'string',
+            title: 'Provider'
+        },
+        owner: {
+            type: 'string',
+            title: 'Owner'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        url: {
+            type: 'string',
+            title: 'Url'
+        },
+        is_private: {
+            type: 'boolean',
+            title: 'Is Private'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'session_id',
+        'provider',
+        'owner',
+        'name',
+        'url',
+        'is_private',
+        'created_at'
+    ],
+    title: 'RepositoryRead'
+} as const;
+
 export const ScanCreateSchema = {
     properties: {
         repository_url: {

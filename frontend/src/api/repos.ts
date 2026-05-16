@@ -3,9 +3,14 @@
 
 import {
   getArtifactCounts as getArtifactCountsSdk,
+  listSessionRepositories as listSessionRepositoriesSdk,
   probeRepository as probeRepositorySdk,
 } from "@shared/api/generated/sdk.gen";
-import type { ArtifactCountsRead, ProbeResult } from "@shared/api/generated/types.gen";
+import type {
+  ArtifactCountsRead,
+  ProbeResult,
+  RepositoryRead,
+} from "@shared/api/generated/types.gen";
 import { logger } from "@/lib/logger";
 
 export class ApiError extends Error {
@@ -44,5 +49,15 @@ export async function getArtifactCounts(repositoryId: string): Promise<ArtifactC
   } catch (error: unknown) {
     logger.error("getArtifactCounts failed", { repositoryId });
     throw new ApiError("Failed to get artifact counts", extractStatusCode(error), error);
+  }
+}
+
+export async function listScanHistory(): Promise<RepositoryRead[]> {
+  try {
+    const result = await listSessionRepositoriesSdk();
+    return (result.data as RepositoryRead[]) ?? [];
+  } catch (error: unknown) {
+    logger.error("listScanHistory failed", error);
+    throw new ApiError("Failed to load scan history", extractStatusCode(error), error);
   }
 }

@@ -45,6 +45,17 @@ def get_vcs_adapter(provider: str, token: str | None = None) -> VCSAdapter:
     raise NotImplementedError(f"VCS adapter for '{provider}' is not yet implemented.")
 
 
+async def list_session_repositories(db: AsyncSession, session_id: uuid.UUID) -> list[Repository]:
+    """Return up to 10 most recent repositories tied to a browser session.
+
+    Powers the scan history list so returning users can see previously scanned repos (D-04).
+    """
+    result = await db.execute(
+        select(Repository).where(Repository.session_id == session_id).order_by(Repository.created_at.desc()).limit(10)
+    )
+    return list(result.scalars().all())
+
+
 async def probe_repo(
     db: AsyncSession,
     session: BrowserSession,

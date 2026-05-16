@@ -83,6 +83,44 @@ export type ProbeResult = {
 };
 
 /**
+ * RepositoryRead
+ */
+export type RepositoryRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Session Id
+     */
+    session_id: string;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Owner
+     */
+    owner: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Is Private
+     */
+    is_private: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * ScanCreate
  */
 export type ScanCreate = {
@@ -214,6 +252,33 @@ export type OauthCallbackResponses = {
      */
     200: unknown;
 };
+
+export type ListSessionRepositoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/repos/';
+};
+
+export type ListSessionRepositoriesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSessionRepositoriesError = ListSessionRepositoriesErrors[keyof ListSessionRepositoriesErrors];
+
+export type ListSessionRepositoriesResponses = {
+    /**
+     * Response Listsessionrepositories
+     *
+     * Successful Response
+     */
+    200: Array<RepositoryRead>;
+};
+
+export type ListSessionRepositoriesResponse = ListSessionRepositoriesResponses[keyof ListSessionRepositoriesResponses];
 
 export type ProbeRepositoryData = {
     body: ProbeRequest;

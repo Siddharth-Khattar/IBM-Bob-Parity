@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses } from './types.gen';
+import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -39,6 +39,13 @@ export const startOAuth = <ThrowOnError extends boolean = false>(options: Option
  * and redirects back to the app with the repo URL pre-filled.
  */
 export const oauthCallback = <ThrowOnError extends boolean = false>(options: Options<OauthCallbackData, ThrowOnError>) => (options.client ?? client).get<OauthCallbackResponses, OauthCallbackErrors, ThrowOnError>({ url: '/api/v1/auth/{provider}/callback', ...options });
+
+/**
+ * List Session Repositories Endpoint
+ *
+ * Return recently scanned repositories for the current browser session (D-04).
+ */
+export const listSessionRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListSessionRepositoriesData, ThrowOnError>) => (options?.client ?? client).get<ListSessionRepositoriesResponses, ListSessionRepositoriesErrors, ThrowOnError>({ url: '/api/v1/repos/', ...options });
 
 /**
  * Probe Repository Endpoint

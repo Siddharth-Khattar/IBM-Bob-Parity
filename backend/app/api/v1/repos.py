@@ -12,9 +12,9 @@ from sqlalchemy import select
 from app.api.deps import BrowserSessionDep, DbSession
 from app.config import get_settings
 from app.db.models.repository import Repository
-from app.schemas.repository import ProbeResult
+from app.schemas.repository import ProbeResult, RepositoryRead
 from app.schemas.scan import ArtifactCountsRead
-from app.services.repo_service import get_vcs_adapter, probe_repo
+from app.services.repo_service import get_vcs_adapter, list_session_repositories, probe_repo
 
 router = APIRouter(prefix="/repos", tags=["repos"])
 
@@ -35,6 +35,20 @@ def _set_session_cookie(response: Response, session_id: uuid.UUID) -> None:
         max_age=60 * 60 * 24 * 30,  # 30 days
         path="/",
     )
+
+
+@router.get(
+    "/",
+    response_model=list[RepositoryRead],
+    operation_id="listSessionRepositories",
+)
+async def list_session_repositories_endpoint(
+    db: DbSession,
+    browser_session: BrowserSessionDep,
+) -> list[RepositoryRead]:
+    """Return recently scanned repositories for the current browser session (D-04)."""
+    repos = await list_session_repositories(db, browser_session.id)
+    return [RepositoryRead.model_validate(repo) for repo in repos]
 
 
 @router.post(
