@@ -1,6 +1,7 @@
-// ABOUTME: Depth preset chip selector for scan depth configuration (D-01, D-04).
-// ABOUTME: Quick/Standard/Deep chips control artifact fetch limits across all source types.
+// ABOUTME: Depth preset slider for scan depth configuration (D-01, D-04).
+// ABOUTME: Modern Radix slider with preset detents for Quick/Standard/Deep selection.
 
+import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 
 export type DepthPreset = "quick" | "standard" | "deep";
@@ -9,12 +10,13 @@ type PresetConfig = {
   id: DepthPreset;
   label: string;
   hint: string;
+  value: number; // 0, 1, 2 for slider positions
 };
 
 const PRESETS: PresetConfig[] = [
-  { id: "quick", label: "Quick", hint: "~20 PRs, ~30 commits" },
-  { id: "standard", label: "Standard", hint: "~50 PRs, ~75 commits" },
-  { id: "deep", label: "Deep", hint: "~100 PRs, ~150 commits" },
+  { id: "quick", label: "Quick", hint: "~20 PRs, ~30 commits", value: 0 },
+  { id: "standard", label: "Standard", hint: "~50 PRs, ~75 commits", value: 1 },
+  { id: "deep", label: "Deep", hint: "~100 PRs, ~150 commits", value: 2 },
 ];
 
 type DepthPresetChipsProps = {
@@ -25,23 +27,17 @@ type DepthPresetChipsProps = {
 const HEADING_ID = "depth-preset-heading";
 
 export function DepthPresetChips({ value, onChange }: DepthPresetChipsProps) {
-  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    const currentIndex = PRESETS.findIndex((p) => p.id === value);
-    let nextIndex = currentIndex;
+  const currentPreset = PRESETS.find((p) => p.id === value) || PRESETS[1];
+  if (!currentPreset) {
+    throw new Error(`Invalid depth preset: ${value}`);
+  }
+  const currentValue = currentPreset.value;
 
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      nextIndex = (currentIndex + 1) % PRESETS.length;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      nextIndex = (currentIndex - 1 + PRESETS.length) % PRESETS.length;
-    } else {
-      return;
-    }
-
-    const nextPreset = PRESETS[nextIndex];
-    if (nextPreset) {
-      onChange(nextPreset.id);
+  function handleSliderChange(newValue: number[]) {
+    const sliderValue = newValue[0];
+    const preset = PRESETS.find((p) => p.value === sliderValue);
+    if (preset) {
+      onChange(preset.id);
     }
   }
 
@@ -50,38 +46,55 @@ export function DepthPresetChips({ value, onChange }: DepthPresetChipsProps) {
       <h2 id={HEADING_ID} className="text-[20px] font-semibold leading-[1.30] text-ink">
         Scan depth
       </h2>
-      <p className="text-[15px] leading-[1.50] text-ink-soft">
+      <p className="text-[15px] leading-normal text-ink-soft">
         Controls how many artifacts are fetched per source type.
       </p>
-      <div
-        role="radiogroup"
-        aria-labelledby={HEADING_ID}
-        className="mt-3 flex flex-row flex-wrap gap-2"
-        onKeyDown={handleKeyDown}
-      >
-        {PRESETS.map((preset) => {
-          const isSelected = value === preset.id;
-          return (
-            // biome-ignore lint/a11y/useSemanticElements: ARIA radiogroup pattern required by design spec (D-01)
-            <button
-              key={preset.id}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              onClick={() => onChange(preset.id)}
-              className={cn(
-                "chip rounded-sm px-3 py-1.5 min-h-[36px] font-utility text-[13px] font-semibold tracking-[0.08em] transition-all duration-[160ms] ease-out flex items-center gap-1.5",
-                isSelected
-                  ? "bg-brand text-white"
-                  : "bg-surface-2 text-ink-soft border border-line-soft hover:bg-surface-2 hover:shadow-soft hover:text-ink",
-              )}
-            >
-              {preset.label}
-              <span className="text-[11px] font-normal opacity-70">{preset.hint}</span>
-            </button>
-          );
-        })}
+
+      {/* Modern Slider with Preset Labels */}
+      <div className="mt-6 space-y-4">
+        <div>
+          <Slider
+            value={[currentValue]}
+            onValueChange={handleSliderChange}
+            min={0}
+            max={PRESETS.length - 1}
+            step={1}
+            aria-labelledby={HEADING_ID}
+            aria-valuetext={`${currentPreset.label}: ${currentPreset.hint}`}
+            className="mb-3"
+          />
+          <span
+            className="flex w-full items-center justify-between gap-1 text-xs font-medium text-muted-foreground"
+            aria-hidden="true"
+          >
+            {PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onChange(preset.id)}
+                className={cn(
+                  "flex flex-col items-center gap-0.5 transition-all duration-160 cursor-pointer",
+                  preset.id === value ? "text-ink" : "text-ink-muted hover:text-ink-soft",
+                )}
+              >
+                <span className="font-utility text-[13px] font-semibold tracking-[0.08em]">
+                  {preset.label}
+                </span>
+                <span
+                  className={cn(
+                    "text-[11px] font-normal transition-opacity duration-160",
+                    preset.id === value ? "opacity-70" : "opacity-50",
+                  )}
+                >
+                  {preset.hint}
+                </span>
+              </button>
+            ))}
+          </span>
+        </div>
       </div>
     </div>
   );
 }
+
+// Made with Bob

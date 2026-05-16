@@ -49,91 +49,104 @@ export function ScanCompletionSummary({
 
   return (
     <div className={cn("rounded-lg p-6", getCardClasses(scanStatus))}>
-      {/* Status icon */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: REVEAL_EASE }}
-        className="mb-4"
-      >
-        {scanStatus === "completed" ? (
-          <CheckCircle2 className="size-8 text-success" />
-        ) : (
-          <AlertTriangle className={cn("size-8", isFailed ? "text-danger" : "text-warning")} />
-        )}
-      </motion.div>
+      {/* Split Layout: Metric Left, Status Right */}
+      <div className="grid gap-6 sm:grid-cols-2">
+        {/* Left Column: Icon + Metric + Duration */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: REVEAL_EASE }}
+          className="flex flex-col gap-4"
+        >
+          {scanStatus === "completed" ? (
+            <CheckCircle2
+              className="size-10 text-success"
+              aria-label="Scan completed successfully"
+            />
+          ) : (
+            <AlertTriangle
+              className={cn("size-10", isFailed ? "text-danger" : "text-warning")}
+              aria-label={isFailed ? "Scan failed" : "Scan partially completed"}
+            />
+          )}
+          <div>
+            <p className="font-display text-[48px] font-semibold leading-[1.02] text-ink sm:text-[56px]">
+              {totalArtifacts.toLocaleString()}
+            </p>
+            <p className="mt-1 text-[15px] leading-normal text-ink-soft">artifacts collected</p>
+            <p className="mt-2 font-utility text-[13px] text-ink-muted">
+              Completed in {Math.round(durationSeconds)}s
+            </p>
+          </div>
+        </motion.div>
 
-      {/* Metric */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: REVEAL_EASE }}
-      >
-        <p className="font-display text-[32px] font-semibold leading-[1.08] text-ink sm:text-[44px]">
-          {totalArtifacts.toLocaleString()}
-        </p>
-        <p className="mt-1 text-[15px] leading-[1.50] text-ink-soft">artifacts collected</p>
-      </motion.div>
-
-      {/* Stat line */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: REVEAL_EASE, delay: 0.08 }}
-        className="mt-4"
-      >
-        <p className="text-[14px] font-medium leading-[1.40]">
-          <span className="text-success">{succeededCount}</span>
-          <span className="text-ink-soft"> / {total} source types succeeded</span>
-          {failedCount > 0 && <span className="text-danger"> ({failedCount} failed)</span>}
-        </p>
-      </motion.div>
-
-      {/* Failed source type chips (PARTIAL only) */}
-      {isPartial && failedSourceTypes.length > 0 && (
+        {/* Right Column: Status + Failed Chips */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: REVEAL_EASE, delay: 0.08 }}
-          className="mt-3 flex flex-wrap gap-2"
+          className="flex flex-col justify-center gap-3"
         >
-          {failedSourceTypes.map((st) => (
-            <span
-              key={st.id}
-              className="rounded bg-danger-bg/80 px-2 py-0.5 font-utility text-[13px] font-medium text-danger"
-            >
-              {st.label}: failed
-            </span>
-          ))}
-        </motion.div>
-      )}
+          <div className="space-y-2">
+            <p className="flex items-center gap-2 text-[15px] font-medium leading-[1.40]">
+              <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
+              <span className="text-ink">{succeededCount}</span>
+              <span className="text-ink-soft">/ {total} succeeded</span>
+            </p>
+            {failedCount > 0 && (
+              <p className="flex items-center gap-2 text-[15px] font-medium leading-[1.40]">
+                <AlertTriangle className="size-4 text-danger" aria-hidden="true" />
+                <span className="text-ink">{failedCount} failed</span>
+              </p>
+            )}
+          </div>
 
-      {/* Duration */}
+          {/* Failed Source Chips - below status */}
+          {isPartial && failedSourceTypes.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap gap-2">
+                {failedSourceTypes.map((st) => (
+                  <span
+                    key={st.id}
+                    className="inline-flex items-center rounded-sm border border-danger/20 bg-danger-bg px-2.5 py-1 font-utility text-[13px] font-medium text-danger"
+                  >
+                    {st.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </motion.div>
+      </div>
+
+      {/* Divider before actions */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.28, ease: REVEAL_EASE, delay: 0.16 }}
+        className="my-6 h-px bg-line-soft"
+        aria-hidden="true"
+      />
+
+      {/* Action Row: Primary + Secondary side by side on desktop */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: REVEAL_EASE, delay: 0.08 }}
-        className="mt-3"
+        transition={{ duration: 0.28, ease: REVEAL_EASE, delay: 0.16 }}
+        className="flex flex-col gap-3 sm:flex-row"
       >
-        <p className="font-utility text-[13px] text-ink-soft">
-          Completed in {Math.round(durationSeconds)}s
-        </p>
-      </motion.div>
-
-      {/* Retry Failed button (PARTIAL only) */}
-      {isPartial && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: REVEAL_EASE, delay: 0.12 }}
-          className="mt-4"
-        >
+        <Button size="lg" className="flex-1 bg-brand hover:bg-brand-hover" asChild>
+          <a href={`/repos/${repositoryId}`}>Explore Repository</a>
+        </Button>
+        {isPartial && (
           <Button
+            size="lg"
             variant="secondary"
             onClick={onRetryFailed}
             disabled={isRetrying}
             aria-busy={isRetrying}
             aria-label="Retry failed source types"
+            className="flex-1"
           >
             {isRetrying ? (
               <>
@@ -147,20 +160,10 @@ export function ScanCompletionSummary({
               </>
             )}
           </Button>
-        </motion.div>
-      )}
-
-      {/* Explore Repository CTA */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: REVEAL_EASE, delay: 0.16 }}
-        className="mt-6"
-      >
-        <Button size="lg" className="w-full bg-brand" asChild>
-          <a href={`/repos/${repositoryId}`}>Explore Repository</a>
-        </Button>
+        )}
       </motion.div>
     </div>
   );
 }
+
+// Made with Bob
