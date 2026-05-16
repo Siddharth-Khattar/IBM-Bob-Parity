@@ -32,12 +32,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can select which source types to scan (code, PRs/MRs, reviews, issues, commits, docs/wiki, pipelines)
   4. System persists raw source artifacts with provider, type, external ID, URL, timestamps, and content hash before any extraction begins
   5. VCS adapter layer is provider-neutral so extraction pipeline code never references GitHub or GitLab directly
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md — Public repo URL probe, source type selection UI, GitHub adapter, artifact persistence (VCS-01, VCS-04, VCS-05, SCAN-01)
+- [ ] 01-02-PLAN.md — GitHub OAuth flow, private repo detection, session rotation, post-OAuth URL pre-fill (VCS-02)
+- [ ] 01-03-PLAN.md — GitLab OAuth flow, GitLab VCS adapter, scan history display (VCS-03)
 
 ### Phase 2: Ingestion & Event Streaming
 **Goal**: Users can initiate a bounded scan and observe real-time progress through server-sent events, with graceful reconnection on dropped connections
