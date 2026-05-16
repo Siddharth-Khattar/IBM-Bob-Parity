@@ -132,6 +132,10 @@ export type ScanCreate = {
      * Source Types
      */
     source_types: Array<string>;
+    /**
+     * Depth Preset
+     */
+    depth_preset?: 'quick' | 'standard' | 'deep';
 };
 
 /**
@@ -159,9 +163,17 @@ export type ScanRead = {
      */
     artifact_count: number;
     /**
+     * Depth Preset
+     */
+    depth_preset?: string | null;
+    /**
      * Created At
      */
     created_at: string;
+    /**
+     * Completed At
+     */
+    completed_at?: string | null;
 };
 
 /**

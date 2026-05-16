@@ -169,6 +169,16 @@ export const ScanCreateSchema = {
             },
             type: 'array',
             title: 'Source Types'
+        },
+        depth_preset: {
+            type: 'string',
+            enum: [
+                'quick',
+                'standard',
+                'deep'
+            ],
+            title: 'Depth Preset',
+            default: 'standard'
         }
     },
     type: 'object',
@@ -206,10 +216,33 @@ export const ScanReadSchema = {
             type: 'integer',
             title: 'Artifact Count'
         },
+        depth_preset: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Depth Preset'
+        },
         created_at: {
             type: 'string',
             format: 'date-time',
             title: 'Created At'
+        },
+        completed_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Completed At'
         }
     },
     type: 'object',
