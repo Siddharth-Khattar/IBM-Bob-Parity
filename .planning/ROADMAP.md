@@ -14,7 +14,7 @@ Parity-Explore transforms authorized repositories into structured knowledge base
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Authorization** - Durable data model, OAuth VCS connections, repository authorization, and source artifact persistence
-- [ ] **Phase 2: Ingestion & Event Streaming** - Bounded scan execution, provider-neutral artifact fetching, SSE event pipeline with reconnection
+- [x] **Phase 2: Ingestion & Event Streaming** - Bounded scan execution, provider-neutral artifact fetching, SSE event pipeline with reconnection
 - [ ] **Phase 3: Extraction Pipeline** - Multi-agent memory extraction with typed outputs, evidence spans, confidence scoring, and agent traceability
 - [ ] **Phase 4: Memory Reconciliation & Curation** - Deduplication, inline curation actions, bulk operations, and full-text search
 - [ ] **Phase 5: Dashboard & Orchestration View** - Multi-tab product dashboard, live agent DAG visualization, and memory browser
@@ -77,7 +77,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-03-PLAN.md — Frontend depth chips, SSE hook with reconnect, progress view, and completion summary (SCAN-02, OBS-01, OBS-04)
+- [x] 02-03-PLAN.md — Frontend depth chips, SSE hook with reconnect, progress view, and completion summary (SCAN-02, OBS-01, OBS-04)
 
 ### Phase 3: Extraction Pipeline
 
