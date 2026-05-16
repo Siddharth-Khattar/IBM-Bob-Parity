@@ -1,5 +1,5 @@
-// ABOUTME: Verifies the router renders the landing page and app-shell routes.
-// ABOUTME: Protects the scaffold from regressions before product routes are added.
+// ABOUTME: Verifies the router renders the onboarding page and app-shell routes.
+// ABOUTME: Protects routing from regressions as product routes evolve.
 
 vi.mock("@lottiefiles/dotlottie-react", () => ({
   DotLottieReact: ({ autoplay, loop }: { autoplay?: boolean; loop?: boolean }) => (
@@ -35,14 +35,14 @@ function renderAt(path: string) {
 }
 
 describe("router", () => {
-  it("renders the landing page at /", () => {
+  it("renders the onboarding page at /", () => {
     renderAt("/");
     expect(
       screen.getByRole("heading", {
-        name: /production-grade scaffold/i,
+        name: /scan a repository/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /get started/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /check repository/i })).toBeInTheDocument();
   });
 
   it("renders the design system page at /design-system", () => {
