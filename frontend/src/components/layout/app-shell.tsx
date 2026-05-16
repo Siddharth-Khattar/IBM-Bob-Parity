@@ -26,10 +26,7 @@ type AppShellProps = {
   sidebarVariant?: "displacing" | "overlay";
 };
 
-const overlayMenuItems = [
-  { to: "/app", label: "Items" },
-  { to: "/design-system", label: "Design System" },
-] as const;
+const overlayMenuItems = [{ to: "/design-system", label: "Design System" }] as const;
 
 export function AppShell({ children, sidebarVariant = "displacing" }: AppShellProps) {
   const location = useLocation();

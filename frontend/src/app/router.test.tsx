@@ -22,8 +22,6 @@ import { describe, expect, it, vi } from "vitest";
 import { AppProviders } from "@/app/providers";
 import { routes } from "@/app/router";
 
-
-
 function renderAt(path: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -46,8 +44,6 @@ describe("router", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /get started/i })).toBeInTheDocument();
   });
-
-
 
   it("renders the design system page at /design-system", () => {
     renderAt("/design-system");

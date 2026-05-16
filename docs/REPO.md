@@ -32,7 +32,7 @@ scripts/    Cross-service shell helpers (`gen-api.sh`, `init-project.sh`).
 
 ## "How do I add a model + endpoint + page" recipe
 
-The items demo is the canonical reference. To replicate it for a new feature:
+Use this checklist whenever you add a vertical slice (model, API, UI):
 
 1. **Backend.**
    - Model under `backend/app/db/models/<feature>.py`. Re-export it from `app/db/models/__init__.py` so Alembic autogenerate sees it.
@@ -43,7 +43,7 @@ The items demo is the canonical reference. To replicate it for a new feature:
 3. **Schema sync.** `make gen-api` regenerates `shared/api/generated/`. CI runs the same script before building images.
 4. **Frontend.**
    - Adapter under `frontend/src/api/<feature>.ts` re-exports SDK calls under stable names (so the SDK can churn without rippling into pages).
-   - Page under `frontend/src/pages/<feature>-page.tsx` using TanStack Query + RHF + Zod (same shape as `items-page.tsx`).
+   - Page under `frontend/src/pages/<feature>-page.tsx` using TanStack Query plus your form stack (for example React Hook Form and Zod) when the feature needs input validation.
    - Register the route in `frontend/src/app/router.tsx` and add a smoke assertion in `router.test.tsx`.
 
 ## Pre-commit expectations

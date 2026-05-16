@@ -50,7 +50,7 @@ make up-build           # builds images and brings up the full stack
 open http://localhost:5173
 ```
 
-The landing page links to `/app`, where the items demo writes to Postgres via the FastAPI service. Schema changes are managed through Alembic migrations under `backend/app/db/migrations/`.
+The landing page links into the design system route inside the app shell. The backend currently exposes health and readiness probes plus OpenAPI generation plumbing; product routers and Postgres-backed features are added through the workflow below. Schema changes are managed through Alembic migrations under `backend/app/db/migrations/`.
 
 ## Daily targets
 
@@ -66,7 +66,7 @@ make nuke               # stop + drop the Postgres volume (prompts y/N)
 
 `make help` from the root or either service prints the full target catalog.
 
-## Adding a new feature (the items demo is the recipe)
+## Adding a new feature
 
 1. Add a SQLAlchemy model under `backend/app/db/models/` and re-export it from `__init__.py`.
 2. Add Pydantic DTOs under `backend/app/schemas/`.
@@ -75,7 +75,7 @@ make nuke               # stop + drop the Postgres volume (prompts y/N)
 5. `make migration MSG="add <feature>"` to start local Postgres if needed and generate the migration, then review it.
 6. `make migrate` to apply migrations locally.
 7. `make gen-api` to regenerate `shared/api/generated/` so the frontend gets typed bindings.
-8. Add a thin adapter in `frontend/src/api/` (look at `items.ts`).
+8. Add a thin adapter under `frontend/src/api/<feature>.ts` that wraps the generated SDK behind stable names.
 9. Build the page under `frontend/src/pages/` and register the route in `frontend/src/app/router.tsx`.
 
 ## Start a new project from this template

@@ -1,7 +1,7 @@
 // ABOUTME: Single-column app sidebar that expands from a narrow ribbon to a full navigation panel.
 // ABOUTME: Aligns top chrome with the workspace top bar while keeping ribbon hit areas stable.
 import type { LucideIcon } from "lucide-react";
-import { AppWindow, Box, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { AppWindow, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { Link, NavLink, useLocation } from "react-router";
@@ -38,7 +38,6 @@ type AppSidebarRouteItem = {
 };
 
 const routeItems: AppSidebarRouteItem[] = [
-  { to: "/app", label: "Items", icon: Box },
   { to: "/design-system", label: "Design System", icon: AppWindow },
 ];
 

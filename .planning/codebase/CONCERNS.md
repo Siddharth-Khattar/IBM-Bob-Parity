@@ -4,24 +4,6 @@
 
 ## Tech Debt
 
-**Scaffold is documented as a product-like items demo, but the implementation is only health + design-system scaffold:**
-- Issue: Repository documentation still describes an items demo and `/app` workflow, while the backend OpenAPI contract exposes only `/healthz` and `/readyz`, and the frontend router mounts only `/` and `/design-system`.
-- Files: `README.md`, `docs/REPO.md`, `frontend/README.md`, `frontend/src/app/router.tsx`, `shared/api/openapi.json`, `backend/app/api/v1/router.py`
-- Impact: Downstream planning can mistake scaffold behavior for validated Parity-Explore product capability. There is no implemented product feature, domain model, user workflow, or validated API beyond health checks.
-- Fix approach: Treat the repo as a template with a basic design system, backend shell, shared API generation path, and infra. Update docs and navigation to describe scaffold contracts only, or restore a complete demo slice with backend model/router/service/schema, migration, generated API, frontend page, and tests.
-
-**Dead frontend API adapter references removed backend item routes:**
-- Issue: `frontend/src/api/items.ts` imports generated `createItemApiV1ItemsPost`, `listItemsApiV1ItemsGet`, and `ItemRead` symbols that do not exist in `shared/api/generated/sdk.gen.ts` or `shared/api/generated/types.gen.ts`.
-- Files: `frontend/src/api/items.ts`, `shared/api/generated/sdk.gen.ts`, `shared/api/generated/types.gen.ts`, `shared/api/openapi.json`
-- Impact: `make typecheck` fails in the frontend with three TypeScript export errors, so the repo cannot pass the advertised precommit or CI gate in this state.
-- Fix approach: Remove the unused items adapter and associated docs/navigation references, or reintroduce the full items endpoint and regenerate `shared/api/generated/**` through `make gen-api`.
-
-**Navigation contains broken `/app` affordances:**
-- Issue: Sidebar and shell metadata include `/app` as an "Items" route, but `frontend/src/app/router.tsx` has no `/app` route. The landing page comment says to keep a "Get Started -> /app" contract, while the rendered link points to `/design-system`.
-- Files: `frontend/src/components/layout/app-shell-sidebar.tsx`, `frontend/src/components/layout/app-shell.tsx`, `frontend/src/components/layout/app-shell-topbar.tsx`, `frontend/src/pages/landing-page.tsx`, `frontend/src/app/router.tsx`
-- Impact: Users can navigate to `/app` from the shell and land on the 404 page. Future agents may build on the wrong route contract.
-- Fix approach: Make `/design-system` the only scaffold route in navigation, or add a real `/app` route with an implemented page and route test.
-
 **Generated client workflow patches vendor output with `@ts-nocheck`:**
 - Issue: `scripts/gen-api.sh` mutates generated runtime files under `shared/api/generated/client/**` and `shared/api/generated/core/**` by adding `// @ts-nocheck` because the vendor helpers do not satisfy the repo's strict TypeScript settings.
 - Files: `scripts/gen-api.sh`, `shared/api/generated/client.gen.ts`, `shared/api/generated/client/**`, `shared/api/generated/core/**`, `frontend/tsconfig.app.json`
@@ -41,24 +23,6 @@
 - Fix approach: Keep `make gen-api` as an explicit required step after initialization, and document that generated API artifacts are scaffold artifacts until regenerated.
 
 ## Known Bugs
-
-**Frontend typecheck fails:**
-- Symptoms: `make typecheck` runs backend Pyright successfully, then frontend `tsc -b --pretty` fails with missing generated exports from `frontend/src/api/items.ts`.
-- Files: `frontend/src/api/items.ts`, `shared/api/generated/sdk.gen.ts`, `shared/api/generated/types.gen.ts`, `Makefile`, `frontend/package.json`
-- Trigger: Run `make typecheck` from the repo root.
-- Workaround: Remove or exclude `frontend/src/api/items.ts`, or restore item endpoints and regenerate the OpenAPI client.
-
-**Deploy smoke test targets a non-existent `/api/v1/items` endpoint:**
-- Symptoms: `.github/workflows/deploy.yml` sends an OPTIONS preflight to `${backend_url}/api/v1/items`, but `backend/app/api/v1/router.py` mounts no item routes and `shared/api/openapi.json` contains only health paths.
-- Files: `.github/workflows/deploy.yml`, `backend/app/api/v1/router.py`, `shared/api/openapi.json`
-- Trigger: Run the deploy workflow after a successful CI workflow on `main`.
-- Workaround: Change the smoke test to a real endpoint such as `/healthz` or add the complete `/api/v1/items` router before deploying.
-
-**README quickstart and feature recipe are not executable as written:**
-- Symptoms: `README.md` says the landing page links to `/app` and that the items demo writes to Postgres. The rendered landing page links to `/design-system`, and no item database model, service, router, schema, migration file, or page exists in source.
-- Files: `README.md`, `frontend/src/pages/landing-page.tsx`, `frontend/src/app/router.tsx`, `backend/app/db/models/__init__.py`, `backend/app/services/__init__.py`, `backend/app/api/v1/router.py`
-- Trigger: Follow the README quickstart and click app navigation, or follow the "items demo is the recipe" instructions.
-- Workaround: Treat the docs as stale template guidance. Use `docs/REPO.md` only as intended architecture guidance until a real example slice exists.
 
 **Stale Python bytecode from removed items implementation is present locally:**
 - Symptoms: Ignored `__pycache__` files reference removed item modules and tests, including `backend/app/api/v1/__pycache__/items.*.pyc`, `backend/app/services/__pycache__/items.*.pyc`, `backend/app/db/models/__pycache__/item.*.pyc`, and `backend/tests/__pycache__/test_items.*.pyc`.
@@ -133,8 +97,8 @@
 ## Fragile Areas
 
 **API contract synchronization is the main cross-service failure point:**
-- Files: `backend/app/main.py`, `scripts/gen-api.sh`, `shared/api/openapi.json`, `shared/api/generated/**`, `frontend/src/api/items.ts`, `Makefile`
-- Why fragile: Backend routes generate the OpenAPI contract, frontend adapters import generated symbols, and `make gen-api-check` fails if generated files drift. The existing stale items adapter demonstrates this failure mode.
+- Files: `backend/app/main.py`, `scripts/gen-api.sh`, `shared/api/openapi.json`, `shared/api/generated/**`, `Makefile`
+- Why fragile: Backend routes generate the OpenAPI contract, frontend adapters import generated symbols, and `make gen-api-check` fails if generated files drift.
 - Safe modification: Add or remove backend routes first, run `make gen-api`, update frontend adapters, then run `make typecheck` and route/API tests.
 - Test coverage: Backend OpenAPI availability is tested in `backend/tests/test_health.py`, but there is no frontend adapter test or contract test that imports every `frontend/src/api/**` module.
 
@@ -160,7 +124,7 @@
 - Files: `frontend/src/app/router.tsx`, `frontend/src/components/layout/app-shell-sidebar.tsx`, `frontend/src/components/layout/app-shell.tsx`, `frontend/src/components/layout/app-shell-topbar.tsx`, `frontend/src/app/router.test.tsx`
 - Why fragile: Adding or removing routes requires coordinated edits in router, sidebar, overlay sidebar, metadata, and tests.
 - Safe modification: Keep route metadata in one shared structure when product routes are added, then derive sidebar items and topbar labels from it.
-- Test coverage: `frontend/src/app/router.test.tsx` covers `/`, `/design-system`, and unknown routes only. It does not catch sidebar links to missing routes.
+- Test coverage: `frontend/src/app/router.test.tsx` covers `/`, `/design-system`, and unknown routes only.
 
 ## Scaling Limits
 
@@ -230,24 +194,6 @@
 - What's not tested: Product workflows, data persistence, validation rules, auth, permissions, and frontend/API integration.
 - Files: `backend/tests/test_health.py`, `frontend/src/app/router.test.tsx`, `backend/app/api/v1/router.py`, `frontend/src/app/router.tsx`
 - Risk: Future phases may assume scaffold checks prove product readiness.
-- Priority: High
-
-**Frontend tests do not validate navigation links against router paths:**
-- What's not tested: Sidebar links, overlay sidebar links, topbar route metadata, and landing CTA route consistency.
-- Files: `frontend/src/app/router.test.tsx`, `frontend/src/components/layout/app-shell-sidebar.tsx`, `frontend/src/components/layout/app-shell.tsx`, `frontend/src/pages/landing-page.tsx`
-- Risk: Broken `/app` navigation ships without a failing test.
-- Priority: High
-
-**No generated-client import smoke test exists:**
-- What's not tested: Every adapter under `frontend/src/api/**` imports symbols that exist in `shared/api/generated/**`.
-- Files: `frontend/src/api/items.ts`, `shared/api/generated/sdk.gen.ts`, `shared/api/generated/types.gen.ts`
-- Risk: Stale frontend API adapters can break typecheck late in the gate.
-- Priority: High
-
-**No deployment workflow test is aligned with the actual OpenAPI contract:**
-- What's not tested: Deploy smoke tests target paths that exist in `shared/api/openapi.json`.
-- Files: `.github/workflows/deploy.yml`, `shared/api/openapi.json`, `backend/app/api/v1/router.py`
-- Risk: Deploy can fail on smoke checks unrelated to the live scaffold.
 - Priority: High
 
 **No UI regression or accessibility tests for the design system:**

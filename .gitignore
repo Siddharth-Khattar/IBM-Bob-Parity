@@ -50,6 +50,9 @@ coverage/
 
 # Misc
 .claude
+.codex
+.cursor
+.gemini
 
 # Terraform — never commit state, plans, secrets, or any local backend cache
 infra/terraform/.terraform/

@@ -13,7 +13,7 @@ FastAPI service (Python 3.13, uv, SQLAlchemy 2 async, Alembic, structlog). Stack
 | Migrations | `app/db/migrations/` | Canonical schema path; runtime does not create tables |
 | Config | `app/config.py` | `APP_*` settings; loads `.env` from CWD |
 
-API is mounted at `/api` (e.g. `/api/v1/items`). OpenAPI at `/api/openapi.json` when `APP_DOCS_ENABLED=true`.
+API is mounted at `/api` (versioned routers live under `/api/v1/...` once you mount them). OpenAPI is served at `/api/openapi.json` when `APP_DOCS_ENABLED=true`.
 
 The Python package name stays `app` even after `init-project.sh` renames project identity elsewhere.
 

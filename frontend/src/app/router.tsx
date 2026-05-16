@@ -16,9 +16,7 @@ export const routes = [
       { index: true, element: <LandingPage /> },
       {
         element: <AppShellLayout />,
-        children: [
-          { path: "design-system", element: <DesignSystemPage /> },
-        ],
+        children: [{ path: "design-system", element: <DesignSystemPage /> }],
       },
       { path: "*", element: <NotFoundPage /> },
     ],

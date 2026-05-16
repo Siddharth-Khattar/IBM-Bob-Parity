@@ -14,7 +14,7 @@ React 19 SPA (Vite 8, Bun, Biome, Tailwind v4, shadcn, React Router v7). Stack o
 | Env validation | `src/config/env.ts` |
 | Generated types/client | `../shared/api/generated/` (do not import from pages directly; use `src/api/`) |
 
-The items demo (`src/pages/items-page.tsx`, `src/api/items.ts`) is the canonical feature recipe.
+When you add HTTP APIs, put a thin adapter in `src/api/<feature>.ts` so pages do not import `../shared/api/generated/` directly. See [docs/REPO.md](../docs/REPO.md) for the full model-to-page checklist.
 
 ## Install and run
 

@@ -1,5 +1,5 @@
-// ABOUTME: Public landing page. Single CTA routes into the prototype's authenticated-feeling shell.
-// ABOUTME: Replace copy + visuals per fork; keep the Get Started -> /app contract.
+// ABOUTME: Public landing page. Primary CTA routes into the app shell (design system reference route).
+// ABOUTME: Replace copy + visuals per fork; primary CTA targets the in-repo design system route.
 import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";

@@ -9,11 +9,6 @@ export type ShellRouteMetadata = {
   subtitle: string;
 };
 
-const itemsRouteMetadata: ShellRouteMetadata = {
-  label: "Items",
-  subtitle: "Manage your feature scaffolding data.",
-};
-
 const designSystemRouteMetadata: ShellRouteMetadata = {
   label: "Design System",
   subtitle: "Component and token reference.",
@@ -22,10 +17,6 @@ const designSystemRouteMetadata: ShellRouteMetadata = {
 export function getRouteMetadata(pathname: string): ShellRouteMetadata {
   if (pathname.startsWith("/design-system")) {
     return designSystemRouteMetadata;
-  }
-
-  if (pathname.startsWith("/app")) {
-    return itemsRouteMetadata;
   }
 
   return {
