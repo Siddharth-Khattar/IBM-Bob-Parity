@@ -5,6 +5,30 @@ export type ClientOptions = {
 };
 
 /**
+ * ArtifactCountsRead
+ */
+export type ArtifactCountsRead = {
+    /**
+     * Source Type
+     */
+    source_type: string;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * HTTPValidationError
+ */
+export type HttpValidationError = {
+    /**
+     * Detail
+     */
+    detail?: Array<ValidationError>;
+};
+
+/**
  * HealthStatus
  */
 export type HealthStatus = {
@@ -13,6 +37,200 @@ export type HealthStatus = {
      */
     status: string;
 };
+
+/**
+ * ProbeRequest
+ */
+export type ProbeRequest = {
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * ProbeResult
+ */
+export type ProbeResult = {
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Owner
+     */
+    owner: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Public
+     */
+    is_public: boolean;
+    /**
+     * Possibly Private
+     */
+    possibly_private?: boolean;
+};
+
+/**
+ * ScanCreate
+ */
+export type ScanCreate = {
+    /**
+     * Repository Url
+     */
+    repository_url: string;
+    /**
+     * Source Types
+     */
+    source_types: Array<string>;
+};
+
+/**
+ * ScanRead
+ */
+export type ScanRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
+     * Source Types
+     */
+    source_types: Array<string>;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Artifact Count
+     */
+    artifact_count: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * ValidationError
+ */
+export type ValidationError = {
+    /**
+     * Location
+     */
+    loc: Array<string | number>;
+    /**
+     * Message
+     */
+    msg: string;
+    /**
+     * Error Type
+     */
+    type: string;
+    /**
+     * Input
+     */
+    input?: unknown;
+    /**
+     * Context
+     */
+    ctx?: {
+        [key: string]: unknown;
+    };
+};
+
+export type ProbeRepositoryData = {
+    body: ProbeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/repos/probe';
+};
+
+export type ProbeRepositoryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ProbeRepositoryError = ProbeRepositoryErrors[keyof ProbeRepositoryErrors];
+
+export type ProbeRepositoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProbeResult;
+};
+
+export type ProbeRepositoryResponse = ProbeRepositoryResponses[keyof ProbeRepositoryResponses];
+
+export type GetArtifactCountsData = {
+    body?: never;
+    path: {
+        /**
+         * Repository Id
+         */
+        repository_id: string;
+    };
+    query?: never;
+    url: '/api/v1/repos/{repository_id}/counts';
+};
+
+export type GetArtifactCountsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetArtifactCountsError = GetArtifactCountsErrors[keyof GetArtifactCountsErrors];
+
+export type GetArtifactCountsResponses = {
+    /**
+     * Response Getartifactcounts
+     *
+     * Successful Response
+     */
+    200: Array<ArtifactCountsRead>;
+};
+
+export type GetArtifactCountsResponse = GetArtifactCountsResponses[keyof GetArtifactCountsResponses];
+
+export type CreateScanData = {
+    body: ScanCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/scans';
+};
+
+export type CreateScanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateScanError = CreateScanErrors[keyof CreateScanErrors];
+
+export type CreateScanResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScanRead;
+};
+
+export type CreateScanResponse = CreateScanResponses[keyof CreateScanResponses];
 
 export type LivenessProbeData = {
     body?: never;

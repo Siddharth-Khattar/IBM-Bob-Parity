@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { LivenessProbeData, LivenessProbeResponses, ReadinessProbeData, ReadinessProbeResponses } from './types.gen';
+import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, LivenessProbeData, LivenessProbeResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,41 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: Record<string, unknown>;
 };
+
+/**
+ * Probe Repository Endpoint
+ *
+ * Probe a repository URL to check accessibility and extract metadata.
+ */
+export const probeRepository = <ThrowOnError extends boolean = false>(options: Options<ProbeRepositoryData, ThrowOnError>) => (options.client ?? client).post<ProbeRepositoryResponses, ProbeRepositoryErrors, ThrowOnError>({
+    url: '/api/v1/repos/probe',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Artifact Counts Endpoint
+ *
+ * Return estimated artifact counts per source type for a repository (D-11).
+ */
+export const getArtifactCounts = <ThrowOnError extends boolean = false>(options: Options<GetArtifactCountsData, ThrowOnError>) => (options.client ?? client).get<GetArtifactCountsResponses, GetArtifactCountsErrors, ThrowOnError>({ url: '/api/v1/repos/{repository_id}/counts', ...options });
+
+/**
+ * Create Scan Endpoint
+ *
+ * Create a scan: persist Scan row, fetch artifacts from VCS, return completed scan.
+ */
+export const createScan = <ThrowOnError extends boolean = false>(options: Options<CreateScanData, ThrowOnError>) => (options.client ?? client).post<CreateScanResponses, CreateScanErrors, ThrowOnError>({
+    url: '/api/v1/scans',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Healthz
