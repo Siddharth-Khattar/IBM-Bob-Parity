@@ -22,14 +22,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AppProviders } from "@/app/providers";
 import { routes } from "@/app/router";
 
-vi.mock("@/api/items", () => ({
-  listItems: vi.fn(async () => []),
-  createItem: vi.fn(async (payload: { name: string }) => ({
-    id: 1,
-    name: payload.name,
-    created_at: new Date().toISOString(),
-  })),
-}));
+
 
 function renderAt(path: string) {
   const queryClient = new QueryClient({
@@ -54,10 +47,7 @@ describe("router", () => {
     expect(screen.getByRole("link", { name: /get started/i })).toBeInTheDocument();
   });
 
-  it("renders the items page at /app", () => {
-    renderAt("/app");
-    expect(screen.getByRole("heading", { level: 1, name: /^items$/i })).toBeInTheDocument();
-  });
+
 
   it("renders the design system page at /design-system", () => {
     renderAt("/design-system");

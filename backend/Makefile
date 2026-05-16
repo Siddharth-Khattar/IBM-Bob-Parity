@@ -2,6 +2,7 @@
 
 SHELL    := /usr/bin/env bash
 UV       ?= uv
+export UV_CACHE_DIR ?= .uv_cache
 
 # Recipes that need values from the repo-root .env (e.g. ALEMBIC_DATABASE_URL,
 # POSTGRES_*) shell out through this wrapper instead of relying on `make

@@ -4,7 +4,6 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 
 import { AppShellLayout, RootLayout, RouteErrorBoundary } from "@/app/route-elements";
 import { DesignSystemPage } from "@/pages/design-system-page";
-import { ItemsPage } from "@/pages/items-page";
 import { LandingPage } from "@/pages/landing-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 
@@ -18,7 +17,6 @@ export const routes = [
       {
         element: <AppShellLayout />,
         children: [
-          { path: "app", element: <ItemsPage /> },
           { path: "design-system", element: <DesignSystemPage /> },
         ],
       },

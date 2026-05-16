@@ -39,7 +39,7 @@ async def test_cors_preflight_allows_configured_origin(settings: Settings) -> No
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://testserver") as cors_client:
         response = await cors_client.options(
-            "/api/v1/items",
+            "/healthz",
             headers={
                 "Origin": origin,
                 "Access-Control-Request-Method": "POST",
@@ -69,4 +69,3 @@ async def test_openapi_schema_is_available(client: AsyncClient) -> None:
     assert schema["info"]["title"] == "Parity API"
     assert "/healthz" in schema["paths"]
     assert "/readyz" in schema["paths"]
-    assert "/api/v1/items" in schema["paths"]

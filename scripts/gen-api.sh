@@ -28,8 +28,23 @@ dump_via_make() {
     return 127
   fi
   echo "Dumping schema from checked-out backend code via backend/Makefile..."
-  make -C backend --no-print-directory openapi > "${SCHEMA_PATH}"
-  echo "Wrote schema to ${SCHEMA_PATH}"
+  local tmp_schema
+  tmp_schema=$(mktemp)
+  if make -C backend --no-print-directory openapi > "${tmp_schema}"; then
+    if [[ -s "${tmp_schema}" ]]; then
+      mv "${tmp_schema}" "${SCHEMA_PATH}"
+      echo "Wrote schema to ${SCHEMA_PATH}"
+      return 0
+    else
+      echo "error: make openapi returned empty output." >&2
+      rm -f "${tmp_schema}"
+      return 1
+    fi
+  else
+    echo "error: make openapi failed." >&2
+    rm -f "${tmp_schema}"
+    return 1
+  fi
 }
 
 validate_schema() {

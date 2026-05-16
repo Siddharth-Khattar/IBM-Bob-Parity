@@ -5,16 +5,6 @@ export type ClientOptions = {
 };
 
 /**
- * HTTPValidationError
- */
-export type HttpValidationError = {
-    /**
-     * Detail
-     */
-    detail?: Array<ValidationError>;
-};
-
-/**
  * HealthStatus
  */
 export type HealthStatus = {
@@ -23,105 +13,6 @@ export type HealthStatus = {
      */
     status: string;
 };
-
-/**
- * ItemCreate
- */
-export type ItemCreate = {
-    /**
-     * Name
-     */
-    name: string;
-};
-
-/**
- * ItemRead
- */
-export type ItemRead = {
-    /**
-     * Id
-     */
-    id: number;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Created At
-     */
-    created_at: string;
-};
-
-/**
- * ValidationError
- */
-export type ValidationError = {
-    /**
-     * Location
-     */
-    loc: Array<string | number>;
-    /**
-     * Message
-     */
-    msg: string;
-    /**
-     * Error Type
-     */
-    type: string;
-    /**
-     * Input
-     */
-    input?: unknown;
-    /**
-     * Context
-     */
-    ctx?: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListItemsApiV1ItemsGetData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/items';
-};
-
-export type ListItemsApiV1ItemsGetResponses = {
-    /**
-     * Response List Items Api V1 Items Get
-     *
-     * Successful Response
-     */
-    200: Array<ItemRead>;
-};
-
-export type ListItemsApiV1ItemsGetResponse = ListItemsApiV1ItemsGetResponses[keyof ListItemsApiV1ItemsGetResponses];
-
-export type CreateItemApiV1ItemsPostData = {
-    body: ItemCreate;
-    path?: never;
-    query?: never;
-    url: '/api/v1/items';
-};
-
-export type CreateItemApiV1ItemsPostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type CreateItemApiV1ItemsPostError = CreateItemApiV1ItemsPostErrors[keyof CreateItemApiV1ItemsPostErrors];
-
-export type CreateItemApiV1ItemsPostResponses = {
-    /**
-     * Successful Response
-     */
-    201: ItemRead;
-};
-
-export type CreateItemApiV1ItemsPostResponse = CreateItemApiV1ItemsPostResponses[keyof CreateItemApiV1ItemsPostResponses];
 
 export type LivenessProbeData = {
     body?: never;

@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateItemApiV1ItemsPostData, CreateItemApiV1ItemsPostErrors, CreateItemApiV1ItemsPostResponses, ListItemsApiV1ItemsGetData, ListItemsApiV1ItemsGetResponses, LivenessProbeData, LivenessProbeResponses, ReadinessProbeData, ReadinessProbeResponses } from './types.gen';
+import type { LivenessProbeData, LivenessProbeResponses, ReadinessProbeData, ReadinessProbeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,23 +17,6 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: Record<string, unknown>;
 };
-
-/**
- * List Items
- */
-export const listItemsApiV1ItemsGet = <ThrowOnError extends boolean = false>(options?: Options<ListItemsApiV1ItemsGetData, ThrowOnError>) => (options?.client ?? client).get<ListItemsApiV1ItemsGetResponses, unknown, ThrowOnError>({ url: '/api/v1/items', ...options });
-
-/**
- * Create Item
- */
-export const createItemApiV1ItemsPost = <ThrowOnError extends boolean = false>(options: Options<CreateItemApiV1ItemsPostData, ThrowOnError>) => (options.client ?? client).post<CreateItemApiV1ItemsPostResponses, CreateItemApiV1ItemsPostErrors, ThrowOnError>({
-    url: '/api/v1/items',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
 
 /**
  * Healthz

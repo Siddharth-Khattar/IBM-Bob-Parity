@@ -20,7 +20,7 @@ export function LandingPage() {
         </p>
         <div className="flex justify-center">
           <Button asChild size="lg">
-            <Link to="/app">Get Started</Link>
+            <Link to="/design-system">Get Started</Link>
           </Button>
         </div>
       </section>

@@ -4,7 +4,4 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.v1 import items
-
 api_router = APIRouter(prefix="/v1")
-api_router.include_router(items.router)
