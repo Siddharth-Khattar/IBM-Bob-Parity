@@ -10,14 +10,44 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+const SUPPORTED_REPO_HOSTS = new Set(["github.com", "gitlab.com"]);
+
+function hasRepositoryPath(hostname: string, pathSegments: string[]): boolean {
+  if (hostname === "github.com") {
+    return pathSegments.length >= 2;
+  }
+
+  const gitlabRouteDelimiterIndex = pathSegments.indexOf("-");
+  if (gitlabRouteDelimiterIndex >= 0) {
+    return gitlabRouteDelimiterIndex >= 2;
+  }
+
+  return pathSegments.length >= 2 && pathSegments[0] !== "-";
+}
+
+export function isSupportedRepoUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+    const pathSegments = url.pathname.split("/").filter(Boolean);
+
+    return (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      url.username === "" &&
+      url.password === "" &&
+      SUPPORTED_REPO_HOSTS.has(hostname) &&
+      hasRepositoryPath(hostname, pathSegments)
+    );
+  } catch {
+    return false;
+  }
+}
+
 const repoUrlSchema = z.object({
   url: z
     .string()
     .url("Enter a valid URL")
-    .refine(
-      (v) => /^https?:\/\/(github\.com|gitlab\.com)\/[^/]+\/[^/]+/.test(v),
-      "Only github.com and gitlab.com repositories are supported",
-    ),
+    .refine(isSupportedRepoUrl, "Only github.com and gitlab.com repositories are supported"),
 });
 
 type RepoUrlFormValues = z.infer<typeof repoUrlSchema>;
@@ -28,8 +58,13 @@ type RepoUrlInputProps = {
 };
 
 function detectProvider(url: string): "github" | "gitlab" | null {
-  if (/github\.com/.test(url)) return "github";
-  if (/gitlab\.com/.test(url)) return "gitlab";
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    if (hostname === "github.com") return "github";
+    if (hostname === "gitlab.com") return "gitlab";
+  } catch {
+    return null;
+  }
   return null;
 }
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, HTTPException, Response
 
 from app.api.deps import BrowserSessionDep, DbSession
 from app.config import get_settings
@@ -44,23 +44,27 @@ async def create_scan_endpoint(
     _set_session_cookie(response, browser_session.id)
 
     # Parse and resolve the repository
-    provider, owner, name = repo_service.parse_repo_url(body.repository_url)
+    try:
+        parsed_url = repo_service.parse_repository_url(body.repository_url)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
     repository = await repo_service.get_or_create_repository(
         db,
         session_id=browser_session.id,
-        provider=provider,
-        owner=owner,
-        name=name,
-        url=body.repository_url,
+        provider=parsed_url.provider,
+        owner=parsed_url.owner,
+        name=parsed_url.name,
+        url=parsed_url.canonical_url,
     )
 
     # Create a durable Scan row
     scan = await scan_service.create_scan(db, repository.id, body.source_types)
 
     # Ingest artifacts (updates scan.artifact_count and scan.status in-place)
-    if provider == "github":
+    if parsed_url.provider == "github":
         access_token = browser_session.github_access_token
-    elif provider == "gitlab":
+    elif parsed_url.provider == "gitlab":
         access_token = browser_session.gitlab_access_token
     else:
         access_token = None
