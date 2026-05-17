@@ -4,6 +4,7 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 
 import { AppShellLayout, RootLayout, RouteErrorBoundary } from "@/app/route-elements";
 import { DesignSystemPage } from "@/pages/design-system-page";
+import { MemoriesPage } from "@/pages/memories-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { OnboardingPage } from "@/pages/onboarding-page";
 
@@ -16,7 +17,10 @@ export const routes = [
       { index: true, element: <OnboardingPage /> },
       {
         element: <AppShellLayout />,
-        children: [{ path: "design-system", element: <DesignSystemPage /> }],
+        children: [
+          { path: "design-system", element: <DesignSystemPage /> },
+          { path: "memories", element: <MemoriesPage /> },
+        ],
       },
       { path: "*", element: <NotFoundPage /> },
     ],
