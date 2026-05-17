@@ -465,7 +465,7 @@ export function OnboardingPage() {
                     : "failed"
                 }
                 failedSourceTypes={failedSourceTypes}
-                scanId={activeScanId ?? ""}
+                repoId={repositoryId ?? ""}
                 onRetryFailed={handleRetryFailed}
                 isRetrying={isRetrying}
               />

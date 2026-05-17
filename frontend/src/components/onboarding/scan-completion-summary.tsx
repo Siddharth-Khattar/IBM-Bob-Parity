@@ -15,7 +15,7 @@ type ScanCompletionSummaryProps = {
   durationSeconds: number;
   scanStatus: "completed" | "partial" | "failed";
   failedSourceTypes: { id: string; label: string }[];
-  scanId: string;
+  repoId: string;
   onRetryFailed: () => void;
   isRetrying: boolean;
 };
@@ -40,7 +40,7 @@ export function ScanCompletionSummary({
   durationSeconds,
   scanStatus,
   failedSourceTypes,
-  scanId,
+  repoId,
   onRetryFailed,
   isRetrying,
 }: ScanCompletionSummaryProps) {
@@ -137,7 +137,9 @@ export function ScanCompletionSummary({
         className="flex flex-col gap-3 sm:flex-row"
       >
         <Button size="lg" className="flex-1 bg-brand hover:bg-brand-hover" asChild>
-          <Link to={`/memories?scanId=${encodeURIComponent(scanId)}`}>Explore Memories</Link>
+          <Link to={`/repos/${encodeURIComponent(repoId)}/overview`}>
+            View Repository Dashboard
+          </Link>
         </Button>
         {isPartial && (
           <Button

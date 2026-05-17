@@ -1,5 +1,5 @@
 // ABOUTME: Verifies post-scan completion CTA routing.
-// ABOUTME: Protects the scan-scoped memories route from stale repository-detail links.
+// ABOUTME: Protects the repository overview link from stale scan-scoped references.
 
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ScanCompletionSummary } from "@/components/onboarding/scan-completion-summary";
 
 describe("ScanCompletionSummary", () => {
-  it("links to the scan-scoped memories page", () => {
+  it("links to the repository overview dashboard", () => {
     render(
       <MemoryRouter>
         <ScanCompletionSummary
@@ -18,16 +18,16 @@ describe("ScanCompletionSummary", () => {
           durationSeconds={8}
           scanStatus="completed"
           failedSourceTypes={[]}
-          scanId="scan-123"
+          repoId="repo-abc-123"
           onRetryFailed={vi.fn()}
           isRetrying={false}
         />
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: /explore memories/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /view repository dashboard/i })).toHaveAttribute(
       "href",
-      "/memories?scanId=scan-123",
+      "/repos/repo-abc-123/overview",
     );
   });
 });
