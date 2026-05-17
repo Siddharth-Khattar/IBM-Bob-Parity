@@ -7,7 +7,14 @@ import { logger } from "@/lib/logger";
 const STORAGE_KEY_SCAN_ID = "parity_scan_id";
 const STORAGE_KEY_LAST_EVENT_ID = "parity_last_event_id";
 
-export type SourceTypeState = "waiting" | "fetching" | "done" | "failed";
+export type SourceTypeState =
+  | "waiting"
+  | "fetching"
+  | "done"
+  | "empty"
+  | "failed"
+  | "unsupported"
+  | "skipped";
 
 export type AgentStatus = "running" | "completed" | "failed";
 
@@ -60,8 +67,6 @@ export function useScanStream(scanId: string | null): ScanProgressState {
 
   useEffect(() => {
     if (!scanId) {
-      sessionStorage.removeItem(STORAGE_KEY_SCAN_ID);
-      sessionStorage.removeItem(STORAGE_KEY_LAST_EVENT_ID);
       return;
     }
 
@@ -110,6 +115,7 @@ export function useScanStream(scanId: string | null): ScanProgressState {
           source_type: string;
           artifacts_fetched: number;
           artifacts_expected: number;
+          status?: "complete" | "empty";
         };
         const eventId = parseEventId(e.lastEventId, null);
         setState((prev) => {
@@ -120,7 +126,10 @@ export function useScanStream(scanId: string | null): ScanProgressState {
           return {
             ...prev,
             lastEventId: newId,
-            sourceTypeStates: { ...prev.sourceTypeStates, [data.source_type]: "done" },
+            sourceTypeStates: {
+              ...prev.sourceTypeStates,
+              [data.source_type]: data.status === "empty" ? "empty" : "done",
+            },
             artifactCounts: { ...prev.artifactCounts, [data.source_type]: data.artifacts_fetched },
             expectedCounts: { ...prev.expectedCounts, [data.source_type]: data.artifacts_expected },
           };
@@ -151,6 +160,54 @@ export function useScanStream(scanId: string | null): ScanProgressState {
         });
       } catch (err) {
         logger.error("Failed to parse source_failed event", { scanId, error: String(err) });
+      }
+    });
+
+    es.addEventListener("source_unsupported", (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data) as {
+          source_type: string;
+          error_message: string;
+        };
+        const eventId = parseEventId(e.lastEventId, null);
+        setState((prev) => {
+          const newId = eventId ?? prev.lastEventId;
+          if (newId !== null) {
+            sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
+          }
+          return {
+            ...prev,
+            lastEventId: newId,
+            sourceTypeStates: { ...prev.sourceTypeStates, [data.source_type]: "unsupported" },
+            sourceErrors: { ...prev.sourceErrors, [data.source_type]: data.error_message },
+          };
+        });
+      } catch (err) {
+        logger.error("Failed to parse source_unsupported event", { scanId, error: String(err) });
+      }
+    });
+
+    es.addEventListener("source_skipped", (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data) as {
+          source_type: string;
+          error_message: string;
+        };
+        const eventId = parseEventId(e.lastEventId, null);
+        setState((prev) => {
+          const newId = eventId ?? prev.lastEventId;
+          if (newId !== null) {
+            sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
+          }
+          return {
+            ...prev,
+            lastEventId: newId,
+            sourceTypeStates: { ...prev.sourceTypeStates, [data.source_type]: "skipped" },
+            sourceErrors: { ...prev.sourceErrors, [data.source_type]: data.error_message },
+          };
+        });
+      } catch (err) {
+        logger.error("Failed to parse source_skipped event", { scanId, error: String(err) });
       }
     });
 

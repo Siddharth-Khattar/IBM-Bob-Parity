@@ -2,7 +2,7 @@
 // ABOUTME: Cards transition waiting->fetching->done/failed; consumes ScanProgressState from useScanStream.
 
 import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDashed, Loader2, MinusCircle } from "lucide-react";
 
 import type { SourceTypeState } from "@/hooks/use-scan-stream";
 import { cn } from "@/lib/utils";
@@ -31,9 +31,13 @@ function getCardClasses(state: SourceTypeState): string {
     case "fetching":
       return "bg-brand-soft border border-brand-soft-border";
     case "done":
+    case "empty":
       return "bg-success-bg border border-success/20";
     case "failed":
+    case "unsupported":
       return "bg-danger-bg border border-danger/20";
+    case "skipped":
+      return "bg-surface-1/70 border border-line-soft";
     default:
       return "bg-white/70 border border-white/70";
   }
@@ -45,8 +49,14 @@ function getEyebrow(state: SourceTypeState): { text: string; className: string }
       return { text: "FETCHING", className: "text-brand/70" };
     case "done":
       return { text: "DONE", className: "text-success/70" };
+    case "empty":
+      return { text: "EMPTY", className: "text-success/70" };
     case "failed":
       return { text: "FAILED", className: "text-danger/70" };
+    case "unsupported":
+      return { text: "UNSUPPORTED", className: "text-danger/70" };
+    case "skipped":
+      return { text: "SKIPPED", className: "text-ink-muted" };
     default:
       return null;
   }
@@ -108,7 +118,11 @@ export function ScanProgressGrid({
                     style={{ animation: "scale-in 160ms ease-out 80ms both" }}
                   />
                 )}
-                {state === "failed" && <AlertTriangle className="size-5 text-danger" />}
+                {state === "empty" && <CircleDashed className="size-5 text-success" />}
+                {(state === "failed" || state === "unsupported") && (
+                  <AlertTriangle className="size-5 text-danger" />
+                )}
+                {state === "skipped" && <MinusCircle className="size-5 text-ink-muted" />}
                 {state === "waiting" && <Icon className="size-5 text-ink-muted" />}
               </div>
 
@@ -134,7 +148,12 @@ export function ScanProgressGrid({
                     {fetched} {sourceType.label} fetched
                   </p>
                 )}
-                {state === "failed" && (
+                {state === "empty" && (
+                  <p className="font-utility text-[13px] font-semibold text-success">
+                    No {sourceType.label} found
+                  </p>
+                )}
+                {(state === "failed" || state === "unsupported" || state === "skipped") && (
                   <p className="font-utility text-[13px] font-semibold text-danger">
                     {fetched} {sourceType.label} fetched
                   </p>
@@ -146,12 +165,13 @@ export function ScanProgressGrid({
                 )}
               </div>
 
-              {/* Error message (failed only) */}
-              {state === "failed" && errorMsg && (
-                <p className="mt-1 text-[13px] leading-[1.40] text-danger/80">
-                  {truncateError(errorMsg)}
-                </p>
-              )}
+              {/* Error message */}
+              {(state === "failed" || state === "unsupported" || state === "skipped") &&
+                errorMsg && (
+                  <p className="mt-1 text-[13px] leading-[1.40] text-danger/80">
+                    {truncateError(errorMsg)}
+                  </p>
+                )}
             </div>
           </div>
         );

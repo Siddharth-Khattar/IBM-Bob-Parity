@@ -1,6 +1,7 @@
 // ABOUTME: Source type selection grid with togglable cards for each artifact source type.
-// ABOUTME: All 7 types selected by default (D-09); stub types show availability badge.
+// ABOUTME: Renders backend capability data so unsupported sources stay visible but disabled.
 
+import type { SourceCapabilityRead } from "@shared/api/generated/types.gen";
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
@@ -16,35 +17,24 @@ import {
 import { ToggleCard } from "@/components/ui/toggle-card";
 import { cn } from "@/lib/utils";
 
-type SourceTypeConfig = {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  isStub: boolean;
+const SOURCE_TYPE_ICON_MAP: Record<string, LucideIcon> = {
+  code: Code2,
+  pull_requests: GitPullRequest,
+  reviews: MessageSquareText,
+  issues: CircleDot,
+  commits: GitCommit,
+  wiki: BookOpen,
+  pipelines: Workflow,
 };
 
-const SOURCE_TYPES: SourceTypeConfig[] = [
-  { id: "code", label: "Code", icon: Code2, isStub: false },
-  {
-    id: "pull_requests",
-    label: "Pull Requests",
-    icon: GitPullRequest,
-    isStub: false,
-  },
-  { id: "reviews", label: "Reviews", icon: MessageSquareText, isStub: true },
-  { id: "issues", label: "Issues", icon: CircleDot, isStub: true },
-  { id: "commits", label: "Commits", icon: GitCommit, isStub: false },
-  { id: "wiki", label: "Wiki", icon: BookOpen, isStub: true },
-  { id: "pipelines", label: "Pipelines", icon: Workflow, isStub: true },
-];
-
 type SourceTypeGridProps = {
+  sources: SourceCapabilityRead[];
   value: string[];
   onChange: (value: string[]) => void;
   counts?: Record<string, number | undefined>;
 };
 
-export function SourceTypeGrid({ value, onChange, counts }: SourceTypeGridProps) {
+export function SourceTypeGrid({ sources, value, onChange, counts }: SourceTypeGridProps) {
   function toggleType(id: string) {
     if (value.includes(id)) {
       onChange(value.filter((t) => t !== id));
@@ -55,26 +45,35 @@ export function SourceTypeGrid({ value, onChange, counts }: SourceTypeGridProps)
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {SOURCE_TYPES.map((source) => {
-        const Icon = source.icon;
+      {sources.map((source) => {
+        const Icon = SOURCE_TYPE_ICON_MAP[source.id] ?? Code2;
         const isSelected = value.includes(source.id);
         const count = counts?.[source.id];
+        const isDisabled = !source.supported;
 
         return (
           <ToggleCard
             key={source.id}
             selected={isSelected}
-            onClick={() => toggleType(source.id)}
+            onClick={() => {
+              if (!isDisabled) toggleType(source.id);
+            }}
             role="checkbox"
             aria-checked={isSelected}
+            aria-disabled={isDisabled}
             aria-label={source.label}
-            tabIndex={0}
+            tabIndex={isDisabled ? -1 : 0}
             onKeyDown={(e) => {
+              if (isDisabled) return;
               if (e.key === " " || e.key === "Enter") {
                 e.preventDefault();
                 toggleType(source.id);
               }
             }}
+            className={cn(
+              isDisabled &&
+                "cursor-not-allowed border-line-soft bg-surface-1/60 opacity-70 hover:translate-y-0 hover:shadow-soft",
+            )}
           >
             <div
               className={cn(
@@ -84,21 +83,21 @@ export function SourceTypeGrid({ value, onChange, counts }: SourceTypeGridProps)
             >
               <Check className="size-3.5" strokeWidth={2.5} />
             </div>
-            <Icon className="size-5 text-ink/80" />
+            <Icon className={cn("size-5", isDisabled ? "text-ink-muted" : "text-ink/80")} />
             <div className="flex flex-col gap-0.5">
               <span className="text-[14px] font-medium leading-[1.40] text-ink">
                 {source.label}
               </span>
-              {source.isStub && (
+              {isDisabled && source.unsupported_reason && (
                 <span className="font-utility text-[11px] uppercase tracking-[0.08em] text-ink-muted">
-                  Coming soon
+                  {source.unsupported_reason}
                 </span>
               )}
               {count !== undefined && count > 0 && (
                 <span
                   className={cn(
                     "font-utility text-[11px] tracking-[0.08em]",
-                    source.isStub ? "text-ink-muted/60" : "text-ink-soft",
+                    isDisabled ? "text-ink-muted/60" : "text-ink-soft",
                   )}
                 >
                   ~{count.toLocaleString()}

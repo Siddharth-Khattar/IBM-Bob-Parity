@@ -1,6 +1,11 @@
 // ABOUTME: Main onboarding page where users paste a repo URL, select source types, and start a scan.
 // ABOUTME: Progressive disclosure: URL input always visible, source grid expands after probe success.
-import type { RepositoryRead } from "@shared/api/generated/types.gen";
+import type {
+  RepositoryRead,
+  ScanSnapshotRead,
+  ScanSourceAttemptRead,
+  SourceCapabilityRead,
+} from "@shared/api/generated/types.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -19,7 +24,7 @@ import { useSearchParams } from "react-router";
 
 import { getArtifactCounts, listScanHistory, probeRepository } from "@/api/repos";
 import type { ApiError } from "@/api/scans";
-import { createScan, getScanSnapshot, retryFailedScan } from "@/api/scans";
+import { createScan, getScanSnapshot, getSourceCapabilities, retryFailedScan } from "@/api/scans";
 import { type DepthPreset, DepthPresetChips } from "@/components/onboarding/depth-preset-chips";
 import { ExtractionProgress } from "@/components/onboarding/extraction-progress";
 import { OAuthPrompt } from "@/components/onboarding/oauth-prompt";
@@ -30,19 +35,9 @@ import type { SourceTypeProgressConfig } from "@/components/onboarding/scan-prog
 import { ScanProgressGrid } from "@/components/onboarding/scan-progress-grid";
 import { SourceTypeGrid } from "@/components/onboarding/source-type-grid";
 import { Button } from "@/components/ui/button";
-import type { ScanProgressState } from "@/hooks/use-scan-stream";
+import type { ScanProgressState, SourceTypeState } from "@/hooks/use-scan-stream";
 import { getStoredScanSession, useScanStream } from "@/hooks/use-scan-stream";
 import { logger } from "@/lib/logger";
-
-const ALL_SOURCE_TYPES = [
-  "code",
-  "pull_requests",
-  "reviews",
-  "issues",
-  "commits",
-  "wiki",
-  "pipelines",
-];
 
 // Source type icon mapping shared between selection grid and progress grid
 const SOURCE_TYPE_ICON_MAP: Record<string, LucideIcon> = {
@@ -70,16 +65,34 @@ function detectProvider(url: string): "github" | "gitlab" {
   return "github";
 }
 
+function sourceAttemptStatusToState(status: ScanSourceAttemptRead["status"]): SourceTypeState {
+  if (status === "complete") return "done";
+  return status;
+}
+
+function sourceLabel(sourceCapabilities: SourceCapabilityRead[], id: string): string {
+  return (
+    sourceCapabilities.find((source) => source.id === id)?.label ?? SOURCE_TYPE_LABEL_MAP[id] ?? id
+  );
+}
+
+function snapshotSourceTypes(snapshot: ScanSnapshotRead): string[] {
+  if (snapshot.source_attempts.length > 0) {
+    return snapshot.source_attempts.map((attempt) => attempt.source_type);
+  }
+  return Object.keys(snapshot.source_type_states);
+}
+
 type ViewMode = "form" | "progress" | "complete";
 
 export function OnboardingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
-  // D-09: all 7 types selected by default
-  const [selectedSourceTypes, setSelectedSourceTypes] = useState<string[]>(ALL_SOURCE_TYPES);
+  const [selectedSourceTypes, setSelectedSourceTypes] = useState<string[]>([]);
   // Phase 2 state
   const [depthPreset, setDepthPreset] = useState<DepthPreset>("standard");
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
+  const [activeRepositoryId, setActiveRepositoryId] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [isRetrying, setIsRetrying] = useState(false);
@@ -112,6 +125,37 @@ export function OnboardingPage() {
   const handleValidUrl = useCallback((url: string) => {
     setSubmittedUrl(url);
   }, []);
+
+  const capabilityProvider = submittedUrl ? detectProvider(submittedUrl) : undefined;
+  const { data: sourceCapabilitiesData, isFetching: isLoadingSourceCapabilities } = useQuery({
+    queryKey: ["source-capabilities", capabilityProvider ?? "all"],
+    queryFn: () => getSourceCapabilities(capabilityProvider),
+    staleTime: 5 * 60_000,
+  });
+
+  const sourceCapabilities = useMemo(
+    () => sourceCapabilitiesData?.sources ?? [],
+    [sourceCapabilitiesData?.sources],
+  );
+
+  const defaultSourceTypes = useMemo(
+    () =>
+      sourceCapabilities
+        .filter((source) => source.supported && source.default_selected)
+        .map((source) => source.id),
+    [sourceCapabilities],
+  );
+
+  useEffect(() => {
+    if (sourceCapabilities.length === 0) return;
+    const supportedSourceIds = new Set(
+      sourceCapabilities.filter((source) => source.supported).map((source) => source.id),
+    );
+    setSelectedSourceTypes((current) => {
+      const supportedCurrent = current.filter((id) => supportedSourceIds.has(id));
+      return supportedCurrent.length > 0 ? supportedCurrent : defaultSourceTypes;
+    });
+  }, [defaultSourceTypes, sourceCapabilities]);
 
   // Probe query: fires only when URL is submitted
   const { data: probeResult, isFetching: isProbing } = useQuery({
@@ -164,24 +208,46 @@ export function OnboardingPage() {
       .then((snapshot) => {
         if (snapshot.status === "pending" || snapshot.status === "active") {
           // Scan still active: reconnect
+          setSelectedSourceTypes(snapshotSourceTypes(snapshot));
           setActiveScanId(stored.scanId);
+          setActiveRepositoryId(snapshot.repository_id);
           setIsScanning(true);
           setShowReconnectNotice(true);
         } else {
           // Scan completed while away (D-21): show completion directly
-          const states = snapshot.source_type_states as Record<string, string>;
-          const succeeded = Object.values(states).filter((s) => s === "done").length;
-          const failed = Object.values(states).filter((s) => s === "failed").length;
-          const totalArtifacts = Object.values(snapshot.artifact_counts).reduce(
-            (sum, n) => sum + n,
-            0,
+          const states =
+            snapshot.source_attempts.length > 0
+              ? snapshot.source_attempts.reduce<Record<string, SourceTypeState>>((acc, attempt) => {
+                  acc[attempt.source_type] = sourceAttemptStatusToState(attempt.status);
+                  return acc;
+                }, {})
+              : (snapshot.source_type_states as Record<string, SourceTypeState>);
+          const succeeded = Object.values(states).filter(
+            (s) => s === "done" || s === "empty",
+          ).length;
+          const failed = Object.values(states).filter(
+            (s) => s === "failed" || s === "unsupported" || s === "skipped",
+          ).length;
+          const totalArtifacts =
+            snapshot.source_attempts.length > 0
+              ? snapshot.source_attempts.reduce(
+                  (sum, attempt) => sum + attempt.artifacts_fetched,
+                  0,
+                )
+              : Object.values(snapshot.artifact_counts).reduce((sum, n) => sum + n, 0);
+          const sourceErrors = snapshot.source_attempts.reduce<Record<string, string>>(
+            (acc, attempt) => {
+              if (attempt.latest_error) acc[attempt.source_type] = attempt.latest_error;
+              return acc;
+            },
+            {},
           );
 
           setSnapshotCompletion({
-            sourceTypeStates: states as Record<string, "waiting" | "fetching" | "done" | "failed">,
+            sourceTypeStates: states,
             artifactCounts: snapshot.artifact_counts,
             expectedCounts: snapshot.expected_counts,
-            sourceErrors: {},
+            sourceErrors,
             scanStatus: snapshot.status as "completed" | "partial" | "failed",
             totalArtifacts,
             succeededCount: succeeded,
@@ -189,13 +255,19 @@ export function OnboardingPage() {
             durationSeconds: 0,
             lastEventId: snapshot.last_event_id,
             isReconnecting: false,
-            extractionStatus: null,
-            extractionErrorMessage: null,
+            extractionStatus: snapshot.extraction_status as
+              | "running"
+              | "completed"
+              | "failed"
+              | null,
+            extractionErrorMessage: snapshot.latest_error ?? null,
             agentStatuses: {},
             agentMemoryCounts: {},
             totalMemoriesExtracted: 0,
           });
           setActiveScanId(stored.scanId);
+          setActiveRepositoryId(snapshot.repository_id);
+          setSelectedSourceTypes(snapshotSourceTypes(snapshot));
         }
       })
       .catch((err) => {
@@ -244,22 +316,22 @@ export function OnboardingPage() {
     () =>
       selectedSourceTypes.map((id) => ({
         id,
-        label: SOURCE_TYPE_LABEL_MAP[id] ?? id,
+        label: sourceLabel(sourceCapabilities, id),
         icon: SOURCE_TYPE_ICON_MAP[id] ?? Code2,
       })),
-    [selectedSourceTypes],
+    [selectedSourceTypes, sourceCapabilities],
   );
 
   // Failed source types for completion summary
   const failedSourceTypes = useMemo(() => {
     const stateMap = completionState.sourceTypeStates;
     return Object.entries(stateMap)
-      .filter(([, state]) => state === "failed")
+      .filter(([, state]) => state === "failed" || state === "unsupported" || state === "skipped")
       .map(([id]) => ({
         id,
-        label: SOURCE_TYPE_LABEL_MAP[id] ?? id,
+        label: sourceLabel(sourceCapabilities, id),
       }));
-  }, [completionState.sourceTypeStates]);
+  }, [completionState.sourceTypeStates, sourceCapabilities]);
 
   function handleStartScan() {
     if (!submittedUrl) return;
@@ -269,6 +341,7 @@ export function OnboardingPage() {
       {
         onSuccess: (data) => {
           setActiveScanId(data.id);
+          setActiveRepositoryId(data.repository_id);
           setIsScanning(true);
         },
         onError: (error) => {
@@ -360,11 +433,12 @@ export function OnboardingPage() {
                   Choose source types
                 </h2>
                 <p className="text-[15px] leading-[1.50] text-ink-soft">
-                  Select which artifact types to scan. All types are enabled by default.
+                  Select the artifact types available for this repository.
                 </p>
               </div>
 
               <SourceTypeGrid
+                sources={sourceCapabilities}
                 value={selectedSourceTypes}
                 onChange={setSelectedSourceTypes}
                 counts={countsMap}
@@ -378,7 +452,11 @@ export function OnboardingPage() {
               <Button
                 size="lg"
                 className="w-full"
-                disabled={selectedSourceTypes.length === 0 || scanMutation.isPending}
+                disabled={
+                  selectedSourceTypes.length === 0 ||
+                  scanMutation.isPending ||
+                  isLoadingSourceCapabilities
+                }
                 onClick={handleStartScan}
               >
                 {scanMutation.isPending ? (
@@ -465,7 +543,7 @@ export function OnboardingPage() {
                     : "failed"
                 }
                 failedSourceTypes={failedSourceTypes}
-                repoId={repositoryId ?? ""}
+                repoId={activeRepositoryId ?? repositoryId ?? ""}
                 onRetryFailed={handleRetryFailed}
                 isRetrying={isRetrying}
               />

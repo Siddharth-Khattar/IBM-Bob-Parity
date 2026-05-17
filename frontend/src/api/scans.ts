@@ -4,9 +4,15 @@
 import {
   createScan as createScanSdk,
   getScanSnapshot as getScanSnapshotSdk,
+  getSourceCapabilities as getSourceCapabilitiesSdk,
   retryFailedScan as retryFailedScanSdk,
 } from "@shared/api/generated/sdk.gen";
-import type { ScanCreate, ScanRead, ScanSnapshotRead } from "@shared/api/generated/types.gen";
+import type {
+  ScanCreate,
+  ScanRead,
+  ScanSnapshotRead,
+  SourceCapabilitiesRead,
+} from "@shared/api/generated/types.gen";
 import { logger } from "@/lib/logger";
 
 export class ApiError extends Error {
@@ -35,6 +41,18 @@ export async function createScan(payload: ScanCreate): Promise<ScanRead> {
   } catch (error: unknown) {
     logger.error("createScan failed", { repositoryUrl: payload.repository_url });
     throw new ApiError("Failed to create scan", extractStatusCode(error), error);
+  }
+}
+
+export async function getSourceCapabilities(provider?: string): Promise<SourceCapabilitiesRead> {
+  try {
+    const result = await getSourceCapabilitiesSdk({
+      query: { provider: provider ?? null },
+    });
+    return result.data as SourceCapabilitiesRead;
+  } catch (error: unknown) {
+    logger.error("getSourceCapabilities failed", { provider });
+    throw new ApiError("Failed to load source capabilities", extractStatusCode(error), error);
   }
 }
 
