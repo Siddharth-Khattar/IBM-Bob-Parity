@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ApplyMemoryActionData, ApplyMemoryActionErrors, ApplyMemoryActionResponses, BulkApplyMemoryActionsData, BulkApplyMemoryActionsErrors, BulkApplyMemoryActionsResponses, CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
+import type { ApplyMemoryActionData, ApplyMemoryActionErrors, ApplyMemoryActionResponses, BulkApplyMemoryActionsData, BulkApplyMemoryActionsErrors, BulkApplyMemoryActionsResponses, CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetRepoOverviewData, GetRepoOverviewErrors, GetRepoOverviewResponses, GetRepoTimelineData, GetRepoTimelineErrors, GetRepoTimelineResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListRepoMemoriesData, ListRepoMemoriesErrors, ListRepoMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -109,6 +109,27 @@ export const probeRepository = <ThrowOnError extends boolean = false>(options: O
  * Return estimated artifact counts per source type for a repository (D-11).
  */
 export const getArtifactCounts = <ThrowOnError extends boolean = false>(options: Options<GetArtifactCountsData, ThrowOnError>) => (options.client ?? client).get<GetArtifactCountsResponses, GetArtifactCountsErrors, ThrowOnError>({ url: '/api/v1/repos/{repository_id}/counts', ...options });
+
+/**
+ * Get Repo Overview Endpoint
+ *
+ * Return aggregated overview statistics for a repository dashboard.
+ */
+export const getRepoOverview = <ThrowOnError extends boolean = false>(options: Options<GetRepoOverviewData, ThrowOnError>) => (options.client ?? client).get<GetRepoOverviewResponses, GetRepoOverviewErrors, ThrowOnError>({ url: '/api/v1/repos/{repository_id}/overview', ...options });
+
+/**
+ * Get Repo Timeline Endpoint
+ *
+ * Return decision and rejected-approach entries for the timeline view.
+ */
+export const getRepoTimeline = <ThrowOnError extends boolean = false>(options: Options<GetRepoTimelineData, ThrowOnError>) => (options.client ?? client).get<GetRepoTimelineResponses, GetRepoTimelineErrors, ThrowOnError>({ url: '/api/v1/repos/{repository_id}/timeline', ...options });
+
+/**
+ * List Repo Memories Endpoint
+ *
+ * List memories for a repository with cursor pagination and multi-facet filtering.
+ */
+export const listRepoMemories = <ThrowOnError extends boolean = false>(options: Options<ListRepoMemoriesData, ThrowOnError>) => (options.client ?? client).get<ListRepoMemoriesResponses, ListRepoMemoriesErrors, ThrowOnError>({ url: '/api/v1/repos/{repository_id}/memories', ...options });
 
 /**
  * Create Scan Endpoint

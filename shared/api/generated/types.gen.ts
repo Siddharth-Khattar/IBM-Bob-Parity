@@ -330,6 +330,62 @@ export type MergeAction = {
 };
 
 /**
+ * OverviewStatsRead
+ */
+export type OverviewStatsRead = {
+    /**
+     * Total Memories
+     */
+    total_memories: number;
+    /**
+     * Memories By Type
+     */
+    memories_by_type: {
+        [key: string]: number;
+    };
+    /**
+     * Memories By Status
+     */
+    memories_by_status: {
+        [key: string]: number;
+    };
+    /**
+     * Memories By Confidence
+     */
+    memories_by_confidence: {
+        [key: string]: number;
+    };
+    /**
+     * Last Scan At
+     */
+    last_scan_at: string | null;
+    /**
+     * Total Scans
+     */
+    total_scans: number;
+    /**
+     * Source Health
+     */
+    source_health: Array<SourceHealthRead>;
+};
+
+/**
+ * PaginatedMemoryResponse
+ *
+ * Paginated list of memories with opaque cursor for next page retrieval.
+ */
+export type PaginatedMemoryResponse = {
+    /**
+     * Items
+     */
+    items: Array<MemoryRead>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+};
+
+/**
  * ProbeRequest
  */
 export type ProbeRequest = {
@@ -518,6 +574,28 @@ export type ScanSnapshotRead = {
 };
 
 /**
+ * SourceHealthRead
+ */
+export type SourceHealthRead = {
+    /**
+     * Source Type
+     */
+    source_type: string;
+    /**
+     * Artifact Count
+     */
+    artifact_count: number;
+    /**
+     * Last Fetched At
+     */
+    last_fetched_at: string | null;
+    /**
+     * Status
+     */
+    status: string;
+};
+
+/**
  * SupersedeAction
  *
  * Mark this memory as superseded by another (newer) memory.
@@ -531,6 +609,52 @@ export type SupersedeAction = {
      * Superseded By Id
      */
     superseded_by_id: string;
+};
+
+/**
+ * TimelineEntryRead
+ *
+ * Single decision or rejected-approach entry for the timeline view.
+ */
+export type TimelineEntryRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Memory Type
+     */
+    memory_type: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Confidence Level
+     */
+    confidence_level: string;
+    /**
+     * Confidence Reasoning
+     */
+    confidence_reasoning: string;
+    /**
+     * Evidence Spans
+     */
+    evidence_spans: Array<{
+        [key: string]: string | number;
+    }>;
+    /**
+     * Source Urls
+     */
+    source_urls: Array<string>;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -889,6 +1013,143 @@ export type GetArtifactCountsResponses = {
 };
 
 export type GetArtifactCountsResponse = GetArtifactCountsResponses[keyof GetArtifactCountsResponses];
+
+export type GetRepoOverviewData = {
+    body?: never;
+    path: {
+        /**
+         * Repository Id
+         */
+        repository_id: string;
+    };
+    query?: never;
+    url: '/api/v1/repos/{repository_id}/overview';
+};
+
+export type GetRepoOverviewErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRepoOverviewError = GetRepoOverviewErrors[keyof GetRepoOverviewErrors];
+
+export type GetRepoOverviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: OverviewStatsRead;
+};
+
+export type GetRepoOverviewResponse = GetRepoOverviewResponses[keyof GetRepoOverviewResponses];
+
+export type GetRepoTimelineData = {
+    body?: never;
+    path: {
+        /**
+         * Repository Id
+         */
+        repository_id: string;
+    };
+    query?: never;
+    url: '/api/v1/repos/{repository_id}/timeline';
+};
+
+export type GetRepoTimelineErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRepoTimelineError = GetRepoTimelineErrors[keyof GetRepoTimelineErrors];
+
+export type GetRepoTimelineResponses = {
+    /**
+     * Response Getrepotimeline
+     *
+     * Successful Response
+     */
+    200: Array<TimelineEntryRead>;
+};
+
+export type GetRepoTimelineResponse = GetRepoTimelineResponses[keyof GetRepoTimelineResponses];
+
+export type ListRepoMemoriesData = {
+    body?: never;
+    path: {
+        /**
+         * Repository Id
+         */
+        repository_id: string;
+    };
+    query?: {
+        /**
+         * Memory Type
+         */
+        memory_type?: string | null;
+        /**
+         * Status
+         */
+        status?: string | null;
+        /**
+         * Confidence Level
+         */
+        confidence_level?: string | null;
+        /**
+         * Source Type
+         */
+        source_type?: string | null;
+        /**
+         * Scope
+         */
+        scope?: string | null;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Scan Id
+         */
+        scan_id?: string | null;
+        /**
+         * Date From
+         */
+        date_from?: string | null;
+        /**
+         * Date To
+         */
+        date_to?: string | null;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/repos/{repository_id}/memories';
+};
+
+export type ListRepoMemoriesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRepoMemoriesError = ListRepoMemoriesErrors[keyof ListRepoMemoriesErrors];
+
+export type ListRepoMemoriesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaginatedMemoryResponse;
+};
+
+export type ListRepoMemoriesResponse = ListRepoMemoriesResponses[keyof ListRepoMemoriesResponses];
 
 export type CreateScanData = {
     body: ScanCreate;

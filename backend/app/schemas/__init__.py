@@ -1,5 +1,6 @@
 # ABOUTME: Pydantic v2 request/response DTOs exposed by the HTTP surface.
 
+from app.schemas.dashboard import OverviewStatsRead, PaginatedMemoryResponse, SourceHealthRead
 from app.schemas.health import HealthStatus
 from app.schemas.memory import EvidenceSpanRead, MemoryDetailRead, MemoryRead
 from app.schemas.repository import ProbeResult, RepositoryCreate, RepositoryRead
@@ -13,6 +14,8 @@ __all__ = [
     "HealthStatus",
     "MemoryDetailRead",
     "MemoryRead",
+    "OverviewStatsRead",
+    "PaginatedMemoryResponse",
     "ProbeResult",
     "RepositoryCreate",
     "RepositoryRead",
@@ -21,4 +24,5 @@ __all__ = [
     "ScanRead",
     "ScanSnapshotRead",
     "SessionRead",
+    "SourceHealthRead",
 ]

@@ -489,6 +489,100 @@ export const MergeActionSchema = {
     description: 'Merge this memory into a target memory (this one becomes dismissed).'
 } as const;
 
+export const OverviewStatsReadSchema = {
+    properties: {
+        total_memories: {
+            type: 'integer',
+            title: 'Total Memories'
+        },
+        memories_by_type: {
+            additionalProperties: {
+                type: 'integer'
+            },
+            type: 'object',
+            title: 'Memories By Type'
+        },
+        memories_by_status: {
+            additionalProperties: {
+                type: 'integer'
+            },
+            type: 'object',
+            title: 'Memories By Status'
+        },
+        memories_by_confidence: {
+            additionalProperties: {
+                type: 'integer'
+            },
+            type: 'object',
+            title: 'Memories By Confidence'
+        },
+        last_scan_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Last Scan At'
+        },
+        total_scans: {
+            type: 'integer',
+            title: 'Total Scans'
+        },
+        source_health: {
+            items: {
+                $ref: '#/components/schemas/SourceHealthRead'
+            },
+            type: 'array',
+            title: 'Source Health'
+        }
+    },
+    type: 'object',
+    required: [
+        'total_memories',
+        'memories_by_type',
+        'memories_by_status',
+        'memories_by_confidence',
+        'last_scan_at',
+        'total_scans',
+        'source_health'
+    ],
+    title: 'OverviewStatsRead'
+} as const;
+
+export const PaginatedMemoryResponseSchema = {
+    properties: {
+        items: {
+            items: {
+                $ref: '#/components/schemas/MemoryRead'
+            },
+            type: 'array',
+            title: 'Items'
+        },
+        next_cursor: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Next Cursor'
+        }
+    },
+    type: 'object',
+    required: [
+        'items',
+        'next_cursor'
+    ],
+    title: 'PaginatedMemoryResponse',
+    description: 'Paginated list of memories with opaque cursor for next page retrieval.'
+} as const;
+
 export const ProbeRequestSchema = {
     properties: {
         url: {
@@ -786,6 +880,43 @@ export const ScanSnapshotReadSchema = {
     description: 'Current scan state for the reconnect snapshot endpoint (GET /scans/{id}).'
 } as const;
 
+export const SourceHealthReadSchema = {
+    properties: {
+        source_type: {
+            type: 'string',
+            title: 'Source Type'
+        },
+        artifact_count: {
+            type: 'integer',
+            title: 'Artifact Count'
+        },
+        last_fetched_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Last Fetched At'
+        },
+        status: {
+            type: 'string',
+            title: 'Status'
+        }
+    },
+    type: 'object',
+    required: [
+        'source_type',
+        'artifact_count',
+        'last_fetched_at',
+        'status'
+    ],
+    title: 'SourceHealthRead'
+} as const;
+
 export const SupersedeActionSchema = {
     properties: {
         action: {
@@ -806,6 +937,79 @@ export const SupersedeActionSchema = {
     ],
     title: 'SupersedeAction',
     description: 'Mark this memory as superseded by another (newer) memory.'
+} as const;
+
+export const TimelineEntryReadSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        memory_type: {
+            type: 'string',
+            title: 'Memory Type'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        },
+        summary: {
+            type: 'string',
+            title: 'Summary'
+        },
+        confidence_level: {
+            type: 'string',
+            title: 'Confidence Level'
+        },
+        confidence_reasoning: {
+            type: 'string',
+            title: 'Confidence Reasoning'
+        },
+        evidence_spans: {
+            items: {
+                additionalProperties: {
+                    anyOf: [
+                        {
+                            type: 'string'
+                        },
+                        {
+                            type: 'integer'
+                        }
+                    ]
+                },
+                type: 'object'
+            },
+            type: 'array',
+            title: 'Evidence Spans'
+        },
+        source_urls: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Source Urls'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'memory_type',
+        'title',
+        'summary',
+        'confidence_level',
+        'confidence_reasoning',
+        'evidence_spans',
+        'source_urls',
+        'created_at'
+    ],
+    title: 'TimelineEntryRead',
+    description: 'Single decision or rejected-approach entry for the timeline view.'
 } as const;
 
 export const UnmergeActionSchema = {

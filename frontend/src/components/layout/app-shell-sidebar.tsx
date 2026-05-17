@@ -1,10 +1,10 @@
 // ABOUTME: Single-column app sidebar that expands from a narrow ribbon to a full navigation panel.
 // ABOUTME: Aligns top chrome with the workspace top bar while keeping ribbon hit areas stable.
 import type { LucideIcon } from "lucide-react";
-import { AppWindow, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { AppWindow, BarChart3, Brain, Clock, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, NavLink, useLocation, useParams } from "react-router";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isEditableKeyboardTarget } from "@/lib/keyboard";
@@ -284,28 +284,69 @@ function DefaultPanel({
   headingClassName: string;
   isInteractive: boolean;
 }) {
+  const { repoId } = useParams<{ repoId: string }>();
+
+  const dashboardItems: AppSidebarRouteItem[] = repoId
+    ? [
+        { to: `/repos/${repoId}/overview`, label: "Overview", icon: BarChart3 },
+        { to: `/repos/${repoId}/memories`, label: "Memories", icon: Brain },
+        { to: `/repos/${repoId}/timeline`, label: "Timeline", icon: Clock },
+      ]
+    : [];
+
   return (
     <div className="space-y-5">
-      <p className={headingClassName}>Workspace</p>
+      {repoId ? (
+        <>
+          <p className={headingClassName}>Dashboard</p>
 
-      <div className="space-y-4">
-        {routeItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            tabIndex={isInteractive ? undefined : -1}
-            className={({ isActive }) =>
-              cn(
-                "flex items-center gap-2 rounded-xs px-2 py-2 font-utility text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-soft transition-colors duration-120 hover:bg-surface-2 hover:text-ink overflow-hidden",
-                isActive && "bg-brand-soft text-brand",
-              )
-            }
-          >
-            <item.icon className="size-4 shrink-0" />
-            <span className="truncate">{item.label}</span>
-          </NavLink>
-        ))}
-      </div>
+          <div className="space-y-4">
+            {dashboardItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                tabIndex={isInteractive ? undefined : -1}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-2 rounded-xs px-2 py-2 font-utility text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-soft transition-colors duration-120 hover:bg-surface-2 hover:text-ink overflow-hidden",
+                    isActive && "bg-brand-soft text-brand",
+                  )
+                }
+              >
+                <item.icon className="size-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={headingClassName}>Workspace</p>
+
+          <div className="space-y-4">
+            {routeItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                tabIndex={isInteractive ? undefined : -1}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-2 rounded-xs px-2 py-2 font-utility text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-soft transition-colors duration-120 hover:bg-surface-2 hover:text-ink overflow-hidden",
+                    isActive && "bg-brand-soft text-brand",
+                  )
+                }
+              >
+                <item.icon className="size-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
+
+          <p className="px-2 text-[12px] text-ink-muted">
+            Select a repository to view its dashboard.
+          </p>
+        </>
+      )}
     </div>
   );
 }
