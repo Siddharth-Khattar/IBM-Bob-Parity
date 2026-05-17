@@ -18,8 +18,22 @@ from app.config import get_settings
 from app.db.models.repository import Repository
 from app.db.models.scan import Scan, ScanStatus
 from app.db.models.scan_event import ScanEvent
-from app.schemas.scan import ScanCreate, ScanRead, ScanSnapshotRead
+from app.db.models.scan_source_attempt import ScanSourceAttempt, ScanSourceAttemptStatus
+from app.schemas.scan import (
+    ScanCreate,
+    ScanRead,
+    ScanSnapshotRead,
+    ScanSourceAttemptRead,
+    SourceCapabilitiesRead,
+    SourceCapabilityRead,
+)
 from app.services import repo_service, scan_service
+from app.services.source_capabilities import (
+    SUPPORTED_PROVIDERS,
+    SourceSelectionValidation,
+    list_source_capabilities,
+    validate_source_selection,
+)
 
 router = APIRouter(prefix="/scans", tags=["scans"])
 
@@ -72,10 +86,25 @@ async def _build_snapshot(db: AsyncSession, scan: Scan) -> ScanSnapshotRead:
     """Reconstruct scan state from persisted events for the reconnect snapshot endpoint."""
     result = await db.execute(select(ScanEvent).where(ScanEvent.scan_id == scan.id).order_by(ScanEvent.id.asc()))
     events = result.scalars().all()
+    attempts_result = await db.execute(
+        select(ScanSourceAttempt)
+        .where(ScanSourceAttempt.scan_id == scan.id)
+        .order_by(ScanSourceAttempt.created_at.asc(), ScanSourceAttempt.source_type.asc())
+    )
+    attempts = list(attempts_result.scalars().all())
+    scan_source_types: list[str] = scan.source_types if isinstance(scan.source_types, list) else []
+    attempts_by_type = {attempt.source_type: attempt for attempt in attempts}
+    ordered_attempts = [
+        attempts_by_type[source_type] for source_type in scan_source_types if source_type in attempts_by_type
+    ]
+    selected_source_types = set(scan_source_types)
+    ordered_attempts.extend(attempt for attempt in attempts if attempt.source_type not in selected_source_types)
 
     source_type_states: dict[str, str] = {}
     artifact_counts: dict[str, int] = {}
     expected_counts: dict[str, int] = {}
+    extraction_status: str | None = None
+    latest_error: str | None = None
     last_event_id: int | None = None
 
     for event in events:
@@ -87,33 +116,83 @@ async def _build_snapshot(db: AsyncSession, scan: Scan) -> ScanSnapshotRead:
             if isinstance(event.payload, dict):
                 expected_counts[source_type] = event.payload.get("artifacts_expected", 0)
         elif event.event_type == "source_complete" and source_type:
-            source_type_states[source_type] = "done"
             if isinstance(event.payload, dict):
+                source_type_states[source_type] = (
+                    "empty" if event.payload.get("status") == ScanSourceAttemptStatus.EMPTY.value else "done"
+                )
                 artifact_counts[source_type] = event.payload.get("artifacts_fetched", 0)
+            else:
+                source_type_states[source_type] = "done"
         elif event.event_type == "source_failed" and source_type:
             source_type_states[source_type] = "failed"
+            if isinstance(event.payload, dict):
+                latest_error = event.payload.get("error_message", latest_error)
+        elif event.event_type == "source_unsupported" and source_type:
+            source_type_states[source_type] = "unsupported"
+            if isinstance(event.payload, dict):
+                latest_error = event.payload.get("error_message", latest_error)
+        elif event.event_type == "source_skipped" and source_type:
+            source_type_states[source_type] = "skipped"
+            if isinstance(event.payload, dict):
+                latest_error = event.payload.get("error_message", latest_error)
+        elif event.event_type == "extraction_started":
+            extraction_status = "running"
+        elif event.event_type == "extraction_completed":
+            extraction_status = "completed"
+        elif event.event_type == "extraction_failed":
+            extraction_status = "failed"
+            if isinstance(event.payload, dict):
+                latest_error = event.payload.get("error_message", latest_error)
+
+    for attempt in ordered_attempts:
+        source_type_states[attempt.source_type] = _source_attempt_status_to_state(attempt.status)
+        artifact_counts[attempt.source_type] = attempt.artifacts_fetched
+        expected_counts[attempt.source_type] = attempt.artifacts_expected
+        if attempt.latest_error:
+            latest_error = attempt.latest_error
 
     # Mark any remaining source types as "waiting" if they have not appeared in events
-    scan_source_types: list[str] = scan.source_types if isinstance(scan.source_types, list) else []
     for st in scan_source_types:
         if st not in source_type_states:
             source_type_states[st] = "waiting"
 
     return ScanSnapshotRead(
         id=scan.id,
+        repository_id=scan.repository_id,
         status=scan.status,
         depth_preset=scan.depth_preset,
+        source_attempts=[ScanSourceAttemptRead.model_validate(attempt) for attempt in ordered_attempts],
         source_type_states=source_type_states,
         artifact_counts=artifact_counts,
         expected_counts=expected_counts,
+        extraction_status=extraction_status,
+        latest_error=latest_error,
         last_event_id=last_event_id,
         created_at=scan.created_at,
         completed_at=scan.completed_at,
     )
 
 
+def _source_attempt_status_to_state(status: str) -> str:
+    if status == ScanSourceAttemptStatus.COMPLETE.value:
+        return "done"
+    return status
+
+
 async def _get_failed_source_types(db: AsyncSession, scan_id: uuid.UUID) -> list[str]:
     """Derive the list of failed source types from the immutable scan_events log."""
+    attempts_result = await db.execute(
+        select(ScanSourceAttempt)
+        .where(
+            ScanSourceAttempt.scan_id == scan_id,
+            ScanSourceAttempt.status == ScanSourceAttemptStatus.FAILED.value,
+        )
+        .order_by(ScanSourceAttempt.created_at.asc())
+    )
+    failed_attempts = [attempt.source_type for attempt in attempts_result.scalars().all()]
+    if failed_attempts:
+        return failed_attempts
+
     result = await db.execute(
         select(ScanEvent)
         .where(ScanEvent.scan_id == scan_id, ScanEvent.event_type == "source_failed")
@@ -148,9 +227,50 @@ def _resolve_access_token(browser_session: Any, provider: str) -> str | None:
     return None
 
 
+def _source_capability_read(provider: str | None) -> SourceCapabilitiesRead:
+    return SourceCapabilitiesRead(
+        provider=provider,
+        sources=[
+            SourceCapabilityRead(
+                id=capability.source_type.value,
+                label=capability.label,
+                provider_support=capability.provider_support,
+                implemented=capability.implemented,
+                default_selected=capability.default_selected,
+                supported=capability.is_supported_for_provider(provider),
+                unsupported_reason=capability.reason_for_provider(provider),
+            )
+            for capability in list_source_capabilities()
+        ],
+    )
+
+
+def _raise_source_validation_error(validation: SourceSelectionValidation) -> None:
+    detail: dict[str, object] = {
+        "message": "Selected source types are not supported for scanning.",
+        "invalid_source_types": validation.invalid_source_types,
+        "unsupported_source_types": [
+            {"source_type": item.source_type, "reason": item.reason} for item in validation.unsupported_source_types
+        ],
+    }
+    raise HTTPException(status_code=422, detail=detail)
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Endpoints
 # ─────────────────────────────────────────────────────────────────────────────
+
+
+@router.get(
+    "/source-capabilities",
+    response_model=SourceCapabilitiesRead,
+    operation_id="getSourceCapabilities",
+)
+async def get_source_capabilities(provider: str | None = None) -> SourceCapabilitiesRead:
+    """Return the backend-owned source capability contract for onboarding."""
+    if provider is not None and provider not in SUPPORTED_PROVIDERS:
+        raise HTTPException(status_code=422, detail=f"Unsupported provider: {provider}")
+    return _source_capability_read(provider)
 
 
 @router.post(
@@ -179,6 +299,13 @@ async def create_scan_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    if not body.source_types:
+        raise HTTPException(status_code=422, detail="Select at least one source type.")
+
+    source_validation = validate_source_selection(parsed_url.provider, body.source_types)
+    if not source_validation.is_valid:
+        _raise_source_validation_error(source_validation)
+
     repository = await repo_service.get_or_create_repository(
         db,
         session_id=browser_session.id,
@@ -189,7 +316,7 @@ async def create_scan_endpoint(
     )
 
     # Create a durable Scan row
-    scan = await scan_service.create_scan(db, repository.id, body.source_types, body.depth_preset)
+    scan = await scan_service.create_scan(db, repository.id, source_validation.source_types, body.depth_preset)
     await db.commit()  # Commit before task so task can load scan from DB by id
 
     # Register queue BEFORE create_task to prevent race (RESEARCH.md Pitfall 1)
@@ -201,7 +328,7 @@ async def create_scan_endpoint(
         scan_service.run_scan(
             scan_id=str(scan.id),
             repository_id=str(repository.id),
-            source_types=body.source_types,
+            source_types=source_validation.source_types,
             depth_preset=body.depth_preset,
             access_token=access_token,
             queue=queue,

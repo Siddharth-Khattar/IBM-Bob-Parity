@@ -25,7 +25,7 @@ def upgrade() -> None:
     # Create scan_events append-only table for SSE event persistence and replay
     op.create_table(
         "scan_events",
-        sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),
+        sa.Column("id", sa.BigInteger().with_variant(sa.Integer(), "sqlite"), autoincrement=True, nullable=False),
         sa.Column("scan_id", sa.UUID(), nullable=False),
         sa.Column("event_type", sa.String(length=64), nullable=False),
         sa.Column("payload", sa.JSON(), nullable=False),

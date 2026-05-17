@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ApplyMemoryActionData, ApplyMemoryActionErrors, ApplyMemoryActionResponses, BulkApplyMemoryActionsData, BulkApplyMemoryActionsErrors, BulkApplyMemoryActionsResponses, CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetRepoOverviewData, GetRepoOverviewErrors, GetRepoOverviewResponses, GetRepoTimelineData, GetRepoTimelineErrors, GetRepoTimelineResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListRepoMemoriesData, ListRepoMemoriesErrors, ListRepoMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
+import type { ApplyMemoryActionData, ApplyMemoryActionErrors, ApplyMemoryActionResponses, BulkApplyMemoryActionsData, BulkApplyMemoryActionsErrors, BulkApplyMemoryActionsResponses, CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetRepoOverviewData, GetRepoOverviewErrors, GetRepoOverviewResponses, GetRepoTimelineData, GetRepoTimelineErrors, GetRepoTimelineResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, GetSourceCapabilitiesData, GetSourceCapabilitiesErrors, GetSourceCapabilitiesResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListRepoMemoriesData, ListRepoMemoriesErrors, ListRepoMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -130,6 +130,13 @@ export const getRepoTimeline = <ThrowOnError extends boolean = false>(options: O
  * List memories for a repository with cursor pagination and multi-facet filtering.
  */
 export const listRepoMemories = <ThrowOnError extends boolean = false>(options: Options<ListRepoMemoriesData, ThrowOnError>) => (options.client ?? client).get<ListRepoMemoriesResponses, ListRepoMemoriesErrors, ThrowOnError>({ url: '/api/v1/repos/{repository_id}/memories', ...options });
+
+/**
+ * Get Source Capabilities
+ *
+ * Return the backend-owned source capability contract for onboarding.
+ */
+export const getSourceCapabilities = <ThrowOnError extends boolean = false>(options?: Options<GetSourceCapabilitiesData, ThrowOnError>) => (options?.client ?? client).get<GetSourceCapabilitiesResponses, GetSourceCapabilitiesErrors, ThrowOnError>({ url: '/api/v1/scans/source-capabilities', ...options });
 
 /**
  * Create Scan Endpoint

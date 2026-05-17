@@ -7,6 +7,7 @@ from app.db.models.memory import Memory
 from app.db.models.repository import Repository
 from app.db.models.scan import Scan
 from app.db.models.scan_event import ScanEvent
+from app.db.models.scan_source_attempt import ScanSourceAttempt
 from app.db.models.source_artifact import SourceArtifact
 from app.db.models.vcs_connection import VCSConnection
 
@@ -17,6 +18,7 @@ __all__ = [
     "Repository",
     "Scan",
     "ScanEvent",
+    "ScanSourceAttempt",
     "SourceArtifact",
     "VCSConnection",
 ]

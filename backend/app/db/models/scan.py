@@ -16,6 +16,7 @@ from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.db.models.repository import Repository
+    from app.db.models.scan_source_attempt import ScanSourceAttempt
 
 
 class ScanStatus(StrEnum):
@@ -38,3 +39,4 @@ class Scan(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     repository: Mapped[Repository] = relationship("Repository", lazy="select")
+    source_attempts: Mapped[list[ScanSourceAttempt]] = relationship("ScanSourceAttempt", lazy="selectin")

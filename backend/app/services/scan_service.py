@@ -6,18 +6,22 @@ from __future__ import annotations
 import asyncio
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.repository import Repository
 from app.db.models.scan import Scan, ScanStatus
 from app.db.models.scan_event import ScanEvent
+from app.db.models.scan_source_attempt import ScanSourceAttempt, ScanSourceAttemptStatus
 from app.db.models.source_artifact import SourceArtifact
 from app.logging import get_logger
 from app.services.repo_service import get_vcs_adapter
-from app.vcs.adapter import SourceType
+from app.services.source_capabilities import get_source_capability
+from app.vcs.adapter import ArtifactPayload, SourceType
 
 _logger = get_logger("app.services.scan_service")
 
@@ -30,6 +34,8 @@ _SENTINEL: object = object()
 """Signals stream end to the SSE generator in Plan 02-02."""
 
 _active_scan_queues: dict[str, asyncio.Queue[object]] = {}
+
+SourceFetcher = Callable[[str, str, str | None, int], Awaitable[list[ArtifactPayload]]]
 
 
 def register_scan_queue(scan_id: str) -> asyncio.Queue[object]:
@@ -95,8 +101,88 @@ async def create_scan(
     )
     db.add(scan)
     await db.flush()
+
+    for source_type in source_types:
+        db.add(
+            ScanSourceAttempt(
+                scan_id=scan.id,
+                source_type=source_type,
+                status=ScanSourceAttemptStatus.WAITING.value,
+            )
+        )
+    await db.flush()
+
     _logger.info("scan_created", scan_id=str(scan.id), repository_id=str(repository_id), depth_preset=depth_preset)
     return scan
+
+
+async def _load_source_attempts(db: AsyncSession, scan_id: uuid.UUID) -> dict[str, ScanSourceAttempt]:
+    result = await db.execute(
+        select(ScanSourceAttempt).where(ScanSourceAttempt.scan_id == scan_id).order_by(ScanSourceAttempt.created_at)
+    )
+    return {attempt.source_type: attempt for attempt in result.scalars().all()}
+
+
+async def _get_or_create_source_attempt(
+    db: AsyncSession,
+    attempts: dict[str, ScanSourceAttempt],
+    scan_id: uuid.UUID,
+    source_type: str,
+) -> ScanSourceAttempt:
+    attempt = attempts.get(source_type)
+    if attempt is not None:
+        return attempt
+
+    attempt = ScanSourceAttempt(
+        scan_id=scan_id,
+        source_type=source_type,
+        status=ScanSourceAttemptStatus.WAITING.value,
+    )
+    db.add(attempt)
+    await db.flush()
+    attempts[source_type] = attempt
+    return attempt
+
+
+async def _mark_attempt_fetching(
+    db: AsyncSession,
+    attempt: ScanSourceAttempt,
+    artifacts_expected: int,
+) -> None:
+    attempt.status = ScanSourceAttemptStatus.FETCHING.value
+    attempt.artifacts_expected = artifacts_expected
+    attempt.artifacts_fetched = 0
+    attempt.latest_error = None
+    attempt.started_at = datetime.now(UTC)
+    attempt.completed_at = None
+    db.add(attempt)
+    await db.flush()
+
+
+async def _mark_attempt_finished(
+    db: AsyncSession,
+    attempt: ScanSourceAttempt,
+    status: ScanSourceAttemptStatus,
+    *,
+    artifacts_fetched: int = 0,
+    latest_error: str | None = None,
+) -> None:
+    attempt.status = status.value
+    attempt.artifacts_fetched = artifacts_fetched
+    attempt.latest_error = latest_error
+    attempt.completed_at = datetime.now(UTC)
+    db.add(attempt)
+    await db.flush()
+
+
+async def _call_fetcher(
+    fetcher: SourceFetcher,
+    owner: str,
+    repo: str,
+    access_token: str | None,
+    limit: int,
+) -> list[ArtifactPayload]:
+    return await fetcher(owner, repo, access_token, limit)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -201,27 +287,62 @@ async def run_scan(
 
             succeeded: list[str] = []
             failed: list[str] = []
+            unsupported: list[str] = []
             total_count = 0
             start_time = time.monotonic()
+            source_attempts = await _load_source_attempts(db, scan.id)
 
             # Start heartbeat coroutine (D-12): fires every 15s independently of fetcher duration
             _heartbeat_task = asyncio.create_task(_heartbeat_loop(db, queue, scan.id, _stop_heartbeat))
 
             # Build fetch map for source types that have fetchers
-            fetch_map: dict[str, object] = {
-                SourceType.PULL_REQUESTS: adapter.fetch_pull_requests,
-                SourceType.COMMITS: adapter.fetch_commits,
-                SourceType.ISSUES: adapter.fetch_issues,
-                SourceType.WIKI: adapter.fetch_wiki,
-                SourceType.PIPELINES: adapter.fetch_pipelines,
+            fetch_map: dict[str, SourceFetcher] = {
+                SourceType.PULL_REQUESTS.value: adapter.fetch_pull_requests,
+                SourceType.COMMITS.value: adapter.fetch_commits,
             }
 
             for source_type in source_types:
+                attempt = await _get_or_create_source_attempt(db, source_attempts, scan.id, source_type)
+                capability = get_source_capability(source_type)
                 fetcher = fetch_map.get(source_type)
-                if fetcher is None:
-                    # CODE type and unknown types have no fetcher
-                    _logger.debug("skipping_source_type", source_type=source_type, scan_id=scan_id)
+                if capability is None:
+                    reason = "Unknown source type."
+                    await _mark_attempt_finished(
+                        db,
+                        attempt,
+                        ScanSourceAttemptStatus.SKIPPED,
+                        latest_error=reason,
+                    )
+                    await _emit_event(
+                        db,
+                        queue,
+                        scan.id,
+                        "source_skipped",
+                        {"source_type": source_type, "error_message": reason, "status": "skipped"},
+                    )
+                    unsupported.append(source_type)
                     continue
+
+                if fetcher is None:
+                    reason = capability.reason_for_provider(repository.provider) or "Source type is not supported."
+                    await _mark_attempt_finished(
+                        db,
+                        attempt,
+                        ScanSourceAttemptStatus.UNSUPPORTED,
+                        latest_error=reason,
+                    )
+                    await _emit_event(
+                        db,
+                        queue,
+                        scan.id,
+                        "source_unsupported",
+                        {"source_type": source_type, "error_message": reason, "status": "unsupported"},
+                    )
+                    unsupported.append(source_type)
+                    continue
+
+                expected_count = expected_counts.get(source_type, 0)
+                await _mark_attempt_fetching(db, attempt, expected_count)
 
                 # Emit source_fetching event (D-09)
                 await _emit_event(
@@ -231,16 +352,15 @@ async def run_scan(
                     "source_fetching",
                     {
                         "source_type": source_type,
-                        "artifacts_expected": expected_counts.get(source_type, 0),
+                        "artifacts_expected": expected_count,
                         "artifacts_fetched": 0,
+                        "status": ScanSourceAttemptStatus.FETCHING.value,
                     },
                 )
 
                 try:
                     limit = _get_limit(depth_preset, source_type)
-                    payloads = await fetcher(  # type: ignore[operator]
-                        repository.owner, repository.name, access_token, limit=limit
-                    )
+                    payloads = await _call_fetcher(fetcher, repository.owner, repository.name, access_token, limit)
                 except Exception as e:
                     # D-05: skip failed source types, log, continue
                     _logger.exception(
@@ -249,12 +369,23 @@ async def run_scan(
                         scan_id=scan_id,
                         repo=f"{repository.owner}/{repository.name}",
                     )
+                    error_message = str(e)[:200]
+                    await _mark_attempt_finished(
+                        db,
+                        attempt,
+                        ScanSourceAttemptStatus.FAILED,
+                        latest_error=error_message,
+                    )
                     await _emit_event(
                         db,
                         queue,
                         scan.id,
                         "source_failed",
-                        {"source_type": source_type, "error_message": str(e)[:200]},
+                        {
+                            "source_type": source_type,
+                            "error_message": error_message,
+                            "status": ScanSourceAttemptStatus.FAILED.value,
+                        },
                     )
                     failed.append(source_type)
                     continue
@@ -276,6 +407,15 @@ async def run_scan(
                 await db.flush()
                 total_count += len(payloads)
                 succeeded.append(source_type)
+                attempt_status = (
+                    ScanSourceAttemptStatus.EMPTY if len(payloads) == 0 else ScanSourceAttemptStatus.COMPLETE
+                )
+                await _mark_attempt_finished(
+                    db,
+                    attempt,
+                    attempt_status,
+                    artifacts_fetched=len(payloads),
+                )
 
                 # Emit source_complete event (D-09, D-10)
                 await _emit_event(
@@ -286,7 +426,8 @@ async def run_scan(
                     {
                         "source_type": source_type,
                         "artifacts_fetched": len(payloads),
-                        "artifacts_expected": expected_counts.get(source_type, 0),
+                        "artifacts_expected": expected_count,
+                        "status": attempt_status.value,
                     },
                 )
 
@@ -298,9 +439,10 @@ async def run_scan(
                 )
 
             # Determine final status (D-08)
-            if not succeeded and failed:
+            unsuccessful_count = len(failed) + len(unsupported)
+            if not succeeded and unsuccessful_count:
                 final_status = ScanStatus.FAILED
-            elif failed:
+            elif unsuccessful_count:
                 final_status = ScanStatus.PARTIAL
             else:
                 final_status = ScanStatus.COMPLETED
@@ -320,7 +462,7 @@ async def run_scan(
                     "status": final_status,
                     "total_artifacts": total_count,
                     "succeeded_count": len(succeeded),
-                    "failed_count": len(failed),
+                    "failed_count": unsuccessful_count,
                     "duration_seconds": round(duration, 2),
                 },
             )

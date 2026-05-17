@@ -4,7 +4,17 @@ from app.schemas.dashboard import OverviewStatsRead, PaginatedMemoryResponse, So
 from app.schemas.health import HealthStatus
 from app.schemas.memory import EvidenceSpanRead, MemoryDetailRead, MemoryRead
 from app.schemas.repository import ProbeResult, RepositoryCreate, RepositoryRead
-from app.schemas.scan import ArtifactCountsRead, DepthPreset, ScanCreate, ScanEventRead, ScanRead, ScanSnapshotRead
+from app.schemas.scan import (
+    ArtifactCountsRead,
+    DepthPreset,
+    ScanCreate,
+    ScanEventRead,
+    ScanRead,
+    ScanSnapshotRead,
+    ScanSourceAttemptRead,
+    SourceCapabilitiesRead,
+    SourceCapabilityRead,
+)
 from app.schemas.session import SessionRead
 
 __all__ = [
@@ -23,6 +33,9 @@ __all__ = [
     "ScanEventRead",
     "ScanRead",
     "ScanSnapshotRead",
+    "ScanSourceAttemptRead",
     "SessionRead",
+    "SourceCapabilitiesRead",
+    "SourceCapabilityRead",
     "SourceHealthRead",
 ]

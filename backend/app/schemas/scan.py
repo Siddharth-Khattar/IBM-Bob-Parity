@@ -10,6 +10,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 DepthPreset = Literal["quick", "standard", "deep"]
+SourceAttemptStatus = Literal["waiting", "fetching", "complete", "empty", "failed", "unsupported", "skipped"]
 
 
 class ScanCreate(BaseModel):
@@ -36,6 +37,33 @@ class ArtifactCountsRead(BaseModel):
     count: int
 
 
+class SourceCapabilityRead(BaseModel):
+    id: str
+    label: str
+    provider_support: dict[str, bool]
+    implemented: bool
+    default_selected: bool
+    supported: bool
+    unsupported_reason: str | None = None
+
+
+class SourceCapabilitiesRead(BaseModel):
+    provider: str | None
+    sources: list[SourceCapabilityRead]
+
+
+class ScanSourceAttemptRead(BaseModel):
+    source_type: str
+    status: SourceAttemptStatus
+    artifacts_expected: int
+    artifacts_fetched: int
+    latest_error: str | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+
+    model_config = {"from_attributes": True}
+
+
 class ScanEventRead(BaseModel):
     """Shape of each SSE event payload stored in scan_events.payload and yielded to the frontend."""
 
@@ -44,6 +72,7 @@ class ScanEventRead(BaseModel):
     artifacts_fetched: int | None = None
     artifacts_expected: int | None = None
     error_message: str | None = None
+    status: SourceAttemptStatus | None = None
     total_artifacts: int | None = None
     succeeded_count: int | None = None
     failed_count: int | None = None
@@ -56,11 +85,15 @@ class ScanSnapshotRead(BaseModel):
     """Current scan state for the reconnect snapshot endpoint (GET /scans/{id})."""
 
     id: uuid.UUID
+    repository_id: uuid.UUID
     status: str
     depth_preset: str | None
+    source_attempts: list[ScanSourceAttemptRead]
     source_type_states: dict[str, str]
     artifact_counts: dict[str, int]
     expected_counts: dict[str, int]
+    extraction_status: str | None = None
+    latest_error: str | None = None
     last_event_id: int | None
     created_at: datetime
     completed_at: datetime | None = None

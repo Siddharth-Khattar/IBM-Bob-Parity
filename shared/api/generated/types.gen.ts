@@ -534,6 +534,10 @@ export type ScanSnapshotRead = {
      */
     id: string;
     /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
      * Status
      */
     status: string;
@@ -541,6 +545,10 @@ export type ScanSnapshotRead = {
      * Depth Preset
      */
     depth_preset: string | null;
+    /**
+     * Source Attempts
+     */
+    source_attempts: Array<ScanSourceAttemptRead>;
     /**
      * Source Type States
      */
@@ -560,6 +568,14 @@ export type ScanSnapshotRead = {
         [key: string]: number;
     };
     /**
+     * Extraction Status
+     */
+    extraction_status?: string | null;
+    /**
+     * Latest Error
+     */
+    latest_error?: string | null;
+    /**
      * Last Event Id
      */
     last_event_id: number | null;
@@ -571,6 +587,90 @@ export type ScanSnapshotRead = {
      * Completed At
      */
     completed_at?: string | null;
+};
+
+/**
+ * ScanSourceAttemptRead
+ */
+export type ScanSourceAttemptRead = {
+    /**
+     * Source Type
+     */
+    source_type: string;
+    /**
+     * Status
+     */
+    status: 'waiting' | 'fetching' | 'complete' | 'empty' | 'failed' | 'unsupported' | 'skipped';
+    /**
+     * Artifacts Expected
+     */
+    artifacts_expected: number;
+    /**
+     * Artifacts Fetched
+     */
+    artifacts_fetched: number;
+    /**
+     * Latest Error
+     */
+    latest_error?: string | null;
+    /**
+     * Started At
+     */
+    started_at?: string | null;
+    /**
+     * Completed At
+     */
+    completed_at?: string | null;
+};
+
+/**
+ * SourceCapabilitiesRead
+ */
+export type SourceCapabilitiesRead = {
+    /**
+     * Provider
+     */
+    provider: string | null;
+    /**
+     * Sources
+     */
+    sources: Array<SourceCapabilityRead>;
+};
+
+/**
+ * SourceCapabilityRead
+ */
+export type SourceCapabilityRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Provider Support
+     */
+    provider_support: {
+        [key: string]: boolean;
+    };
+    /**
+     * Implemented
+     */
+    implemented: boolean;
+    /**
+     * Default Selected
+     */
+    default_selected: boolean;
+    /**
+     * Supported
+     */
+    supported: boolean;
+    /**
+     * Unsupported Reason
+     */
+    unsupported_reason?: string | null;
 };
 
 /**
@@ -1150,6 +1250,36 @@ export type ListRepoMemoriesResponses = {
 };
 
 export type ListRepoMemoriesResponse = ListRepoMemoriesResponses[keyof ListRepoMemoriesResponses];
+
+export type GetSourceCapabilitiesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Provider
+         */
+        provider?: string | null;
+    };
+    url: '/api/v1/scans/source-capabilities';
+};
+
+export type GetSourceCapabilitiesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSourceCapabilitiesError = GetSourceCapabilitiesErrors[keyof GetSourceCapabilitiesErrors];
+
+export type GetSourceCapabilitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: SourceCapabilitiesRead;
+};
+
+export type GetSourceCapabilitiesResponse = GetSourceCapabilitiesResponses[keyof GetSourceCapabilitiesResponses];
 
 export type CreateScanData = {
     body: ScanCreate;

@@ -800,6 +800,11 @@ export const ScanSnapshotReadSchema = {
             format: 'uuid',
             title: 'Id'
         },
+        repository_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Repository Id'
+        },
         status: {
             type: 'string',
             title: 'Status'
@@ -814,6 +819,13 @@ export const ScanSnapshotReadSchema = {
                 }
             ],
             title: 'Depth Preset'
+        },
+        source_attempts: {
+            items: {
+                $ref: '#/components/schemas/ScanSourceAttemptRead'
+            },
+            type: 'array',
+            title: 'Source Attempts'
         },
         source_type_states: {
             additionalProperties: {
@@ -835,6 +847,28 @@ export const ScanSnapshotReadSchema = {
             },
             type: 'object',
             title: 'Expected Counts'
+        },
+        extraction_status: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Extraction Status'
+        },
+        latest_error: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Latest Error'
         },
         last_event_id: {
             anyOf: [
@@ -868,8 +902,10 @@ export const ScanSnapshotReadSchema = {
     type: 'object',
     required: [
         'id',
+        'repository_id',
         'status',
         'depth_preset',
+        'source_attempts',
         'source_type_states',
         'artifact_counts',
         'expected_counts',
@@ -878,6 +914,161 @@ export const ScanSnapshotReadSchema = {
     ],
     title: 'ScanSnapshotRead',
     description: 'Current scan state for the reconnect snapshot endpoint (GET /scans/{id}).'
+} as const;
+
+export const ScanSourceAttemptReadSchema = {
+    properties: {
+        source_type: {
+            type: 'string',
+            title: 'Source Type'
+        },
+        status: {
+            type: 'string',
+            enum: [
+                'waiting',
+                'fetching',
+                'complete',
+                'empty',
+                'failed',
+                'unsupported',
+                'skipped'
+            ],
+            title: 'Status'
+        },
+        artifacts_expected: {
+            type: 'integer',
+            title: 'Artifacts Expected'
+        },
+        artifacts_fetched: {
+            type: 'integer',
+            title: 'Artifacts Fetched'
+        },
+        latest_error: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Latest Error'
+        },
+        started_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Started At'
+        },
+        completed_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Completed At'
+        }
+    },
+    type: 'object',
+    required: [
+        'source_type',
+        'status',
+        'artifacts_expected',
+        'artifacts_fetched'
+    ],
+    title: 'ScanSourceAttemptRead'
+} as const;
+
+export const SourceCapabilitiesReadSchema = {
+    properties: {
+        provider: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Provider'
+        },
+        sources: {
+            items: {
+                $ref: '#/components/schemas/SourceCapabilityRead'
+            },
+            type: 'array',
+            title: 'Sources'
+        }
+    },
+    type: 'object',
+    required: [
+        'provider',
+        'sources'
+    ],
+    title: 'SourceCapabilitiesRead'
+} as const;
+
+export const SourceCapabilityReadSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            title: 'Id'
+        },
+        label: {
+            type: 'string',
+            title: 'Label'
+        },
+        provider_support: {
+            additionalProperties: {
+                type: 'boolean'
+            },
+            type: 'object',
+            title: 'Provider Support'
+        },
+        implemented: {
+            type: 'boolean',
+            title: 'Implemented'
+        },
+        default_selected: {
+            type: 'boolean',
+            title: 'Default Selected'
+        },
+        supported: {
+            type: 'boolean',
+            title: 'Supported'
+        },
+        unsupported_reason: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unsupported Reason'
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'label',
+        'provider_support',
+        'implemented',
+        'default_selected',
+        'supported'
+    ],
+    title: 'SourceCapabilityRead'
 } as const;
 
 export const SourceHealthReadSchema = {
