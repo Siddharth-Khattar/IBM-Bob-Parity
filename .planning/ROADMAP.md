@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation & Authorization** - Durable data model, OAuth VCS connections, repository authorization, and source artifact persistence
 - [x] **Phase 2: Ingestion & Event Streaming** - Bounded scan execution, provider-neutral artifact fetching, SSE event pipeline with reconnection
 - [x] **Phase 3: Extraction Pipeline** - Multi-agent memory extraction with typed outputs, evidence spans, confidence scoring, and agent traceability
-- [ ] **Phase 4: Memory Reconciliation & Curation** - Deduplication, inline curation actions, bulk operations, and full-text search
+- [x] **Phase 4: Memory Reconciliation & Curation** - Deduplication, inline curation actions, bulk operations, and full-text search
 - [ ] **Phase 5: Dashboard & Orchestration View** - Multi-tab product dashboard, live agent DAG visualization, and memory browser
 - [ ] **Phase 6: Architecture Diagrams & Incremental Scanning** - Auto-generated Mermaid diagrams, multiple views, and incremental scan cursors
 
@@ -128,15 +128,15 @@ Plans:
 
 **Wave 1**
 
-- [ ] 04-01-PLAN.md — Backend foundation: migration, action endpoint, state machine, reconciliation service (MEM-01, MEM-02, MEM-03)
+- [x] 04-01-PLAN.md — Backend foundation: migration, action endpoint, state machine, reconciliation service (MEM-01, MEM-02, MEM-03)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04-02-PLAN.md — Bulk operations endpoint, full-text search with pg_trgm ranking, status filter (MEM-04, MEM-05)
+- [x] 04-02-PLAN.md — Bulk operations endpoint, full-text search with pg_trgm ranking, status filter (MEM-04, MEM-05)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04-03-PLAN.md — Frontend curation page with card list, inline actions, bulk toolbar, search bar, merge preview (MEM-01, MEM-03, MEM-04, MEM-05)
+- [x] 04-03-PLAN.md — Frontend curation page with card list, inline actions, bulk toolbar, search bar, merge preview (MEM-01, MEM-03, MEM-04, MEM-05)
 
 ### Phase 5: Dashboard & Orchestration View
 
@@ -194,6 +194,6 @@ Phases execute in numeric order: 1 → 2 → 3 ��� 4 → 5 → 6
 | 1. Foundation & Authorization | 3/3 | Complete | 2026-05-16 |
 | 2. Ingestion & Event Streaming | 3/3 | Complete | 2026-05-16 |
 | 3. Extraction Pipeline | 3/3 | Complete | 2026-05-17 |
-| 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
+| 4. Memory Reconciliation & Curation | 3/3 | Complete | 2026-05-17 |
 | 5. Dashboard & Orchestration View | 0/4 | Not started | - |
 | 6. Architecture Diagrams & Incremental Scanning | 0/3 | Not started | - |
