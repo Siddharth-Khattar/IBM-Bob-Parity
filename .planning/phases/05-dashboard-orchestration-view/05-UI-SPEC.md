@@ -1,7 +1,7 @@
 ---
 phase: 5
 slug: dashboard-orchestration-view
-status: draft
+status: approved
 shadcn_initialized: true
 preset: new-york
 created: 2026-05-17
@@ -349,11 +349,11 @@ No third-party shadcn registries declared. React Flow is a standard npm dependen
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: FLAG (non-blocking: error copy slightly generic, collapse toggle needs aria-label)
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: FLAG (non-blocking: 8 sizes / 4 weights sourced from locked design system)
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-05-17
