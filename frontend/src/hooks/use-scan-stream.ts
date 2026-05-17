@@ -9,6 +9,8 @@ const STORAGE_KEY_LAST_EVENT_ID = "parity_last_event_id";
 
 export type SourceTypeState = "waiting" | "fetching" | "done" | "failed";
 
+export type AgentStatus = "running" | "completed" | "failed";
+
 export type ScanProgressState = {
   sourceTypeStates: Record<string, SourceTypeState>;
   artifactCounts: Record<string, number>;
@@ -21,6 +23,10 @@ export type ScanProgressState = {
   durationSeconds: number;
   lastEventId: number | null;
   isReconnecting: boolean;
+  extractionStatus: "running" | "completed" | null;
+  agentStatuses: Record<string, AgentStatus>;
+  agentMemoryCounts: Record<string, number>;
+  totalMemoriesExtracted: number;
 };
 
 const INITIAL_STATE: ScanProgressState = {
@@ -35,6 +41,10 @@ const INITIAL_STATE: ScanProgressState = {
   durationSeconds: 0,
   lastEventId: null,
   isReconnecting: false,
+  extractionStatus: null,
+  agentStatuses: {},
+  agentMemoryCounts: {},
+  totalMemoriesExtracted: 0,
 };
 
 function parseEventId(raw: string, fallback: number | null): number | null {
@@ -167,12 +177,85 @@ export function useScanStream(scanId: string | null): ScanProgressState {
             durationSeconds: data.duration_seconds,
           };
         });
-        // Scan is finished: clear sessionStorage and close
+      } catch (err) {
+        logger.error("Failed to parse scan_complete event", { scanId, error: String(err) });
+      }
+    });
+
+    es.addEventListener("extraction_started", (e: MessageEvent) => {
+      const eventId = parseEventId(e.lastEventId, null);
+      setState((prev) => {
+        const newId = eventId ?? prev.lastEventId;
+        if (newId !== null) {
+          sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
+        }
+        return { ...prev, lastEventId: newId, extractionStatus: "running" };
+      });
+    });
+
+    es.addEventListener("agent_started", (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data) as { agent_type: string };
+        const eventId = parseEventId(e.lastEventId, null);
+        setState((prev) => {
+          const newId = eventId ?? prev.lastEventId;
+          if (newId !== null) {
+            sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
+          }
+          return {
+            ...prev,
+            lastEventId: newId,
+            agentStatuses: { ...prev.agentStatuses, [data.agent_type]: "running" },
+          };
+        });
+      } catch (err) {
+        logger.error("Failed to parse agent_started event", { scanId, error: String(err) });
+      }
+    });
+
+    es.addEventListener("agent_completed", (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data) as { agent_type: string; memory_count: number };
+        const eventId = parseEventId(e.lastEventId, null);
+        setState((prev) => {
+          const newId = eventId ?? prev.lastEventId;
+          if (newId !== null) {
+            sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
+          }
+          return {
+            ...prev,
+            lastEventId: newId,
+            agentStatuses: { ...prev.agentStatuses, [data.agent_type]: "completed" },
+            agentMemoryCounts: { ...prev.agentMemoryCounts, [data.agent_type]: data.memory_count },
+          };
+        });
+      } catch (err) {
+        logger.error("Failed to parse agent_completed event", { scanId, error: String(err) });
+      }
+    });
+
+    es.addEventListener("extraction_completed", (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data) as { total_memories: number };
+        const eventId = parseEventId(e.lastEventId, null);
+        setState((prev) => {
+          const newId = eventId ?? prev.lastEventId;
+          if (newId !== null) {
+            sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
+          }
+          return {
+            ...prev,
+            lastEventId: newId,
+            extractionStatus: "completed",
+            totalMemoriesExtracted: data.total_memories,
+          };
+        });
+        // Extraction is the final phase: clear sessionStorage and close
         sessionStorage.removeItem(STORAGE_KEY_SCAN_ID);
         sessionStorage.removeItem(STORAGE_KEY_LAST_EVENT_ID);
         es.close();
       } catch (err) {
-        logger.error("Failed to parse scan_complete event", { scanId, error: String(err) });
+        logger.error("Failed to parse extraction_completed event", { scanId, error: String(err) });
       }
     });
 

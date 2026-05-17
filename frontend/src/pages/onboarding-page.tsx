@@ -21,6 +21,7 @@ import { getArtifactCounts, listScanHistory, probeRepository } from "@/api/repos
 import type { ApiError } from "@/api/scans";
 import { createScan, getScanSnapshot, retryFailedScan } from "@/api/scans";
 import { type DepthPreset, DepthPresetChips } from "@/components/onboarding/depth-preset-chips";
+import { ExtractionProgress } from "@/components/onboarding/extraction-progress";
 import { OAuthPrompt } from "@/components/onboarding/oauth-prompt";
 import { RepoUrlInput } from "@/components/onboarding/repo-url-input";
 import { ScanCompletionSummary } from "@/components/onboarding/scan-completion-summary";
@@ -188,6 +189,10 @@ export function OnboardingPage() {
             durationSeconds: 0,
             lastEventId: snapshot.last_event_id,
             isReconnecting: false,
+            extractionStatus: null,
+            agentStatuses: {},
+            agentMemoryCounts: {},
+            totalMemoriesExtracted: 0,
           });
           setActiveScanId(stored.scanId);
         }
@@ -462,6 +467,13 @@ export function OnboardingPage() {
                 repositoryId={scanMutation.data?.repository_id ?? ""}
                 onRetryFailed={handleRetryFailed}
                 isRetrying={isRetrying}
+              />
+
+              <ExtractionProgress
+                extractionStatus={completionState.extractionStatus}
+                agentStatuses={completionState.agentStatuses}
+                agentMemoryCounts={completionState.agentMemoryCounts}
+                totalMemoriesExtracted={completionState.totalMemoriesExtracted}
               />
 
               {/* Conflict error for retry */}
