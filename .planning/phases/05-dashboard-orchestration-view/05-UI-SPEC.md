@@ -62,6 +62,8 @@ All sizes sourced from `docs/DESIGN_SYSTEM.md` Typography Scale.
 | Eyebrow | IBM Plex Mono | 11px | 600 | 1.20 | Chip text, badge labels, agent type labels (tracking: 0.10em, uppercase) |
 | Action | IBM Plex Mono | 15px | 600 | 1.20 | Button labels in filter dropdowns (tracking: 0.08em) |
 
+**Implementer note:** The 14px (Label/Inter), 15px (Action/IBM Plex Mono), and 16px (Body/Inter) sizes form a tight cluster. Visual distinction is maintained through font-family pairing and weight differences. Never swap fonts within these roles, since the family is what creates differentiation at close sizes.
+
 ---
 
 ## Color
@@ -108,7 +110,7 @@ All sizes sourced from `docs/DESIGN_SYSTEM.md` Typography Scale.
 | StatCardGrid | Layout | CSS Grid `grid-cols-3` on desktop, `grid-cols-1` on mobile. Gap: 16px |
 | StatCard | `surface-card` | Eyebrow chip (type label), Display S metric, body description |
 | SourceHealthSummary | `surface-card` | Horizontal bar or icon row showing source type fetch status |
-| OrchestrationPanel | Collapsible section | `surface-card` wrapping React Flow canvas. ChevronDown toggle. |
+| OrchestrationPanel | Collapsible section | `surface-card` wrapping React Flow canvas. ChevronDown toggle with `aria-label="Collapse extraction panel"` / `"Expand extraction panel"` (toggled). |
 | AgentNode | React Flow custom node | 200x80px. Name, progress bar (4px height), memory count. |
 | DispatcherNode | React Flow custom node | 120x60px. "Dispatcher" label + total artifact count |
 | MergerNode | React Flow custom node | 120x60px. "Merger" label + total merged count |
@@ -293,7 +295,10 @@ All durations and easing sourced from `docs/DESIGN_SYSTEM.md` Section 10.
 | Empty state: Memory Browser | Heading: "No memories match your filters" / Body: "Try adjusting or removing active filters to see more results." |
 | Empty state: Timeline | Heading: "No decisions found yet" / Body: "Run a scan on this repository to extract decisions and rejected approaches." |
 | Empty state: Overview (no scans) | Heading: "No scans completed" / Body: "Start a scan to see repository insights here." |
-| Error state: API failure | "Something went wrong loading this view. Check your connection and try again." |
+| Error state: Network timeout | "Could not reach the server. Check your connection and try again." |
+| Error state: Server error (5xx) | "The server encountered a problem. Try refreshing in a moment." |
+| Error state: Forbidden (403) | "You don't have access to this repository. Verify your permissions and reconnect." |
+| Error state: Not found (404) | "This repository could not be found. It may have been removed or the URL is incorrect." |
 | Error state: SSE disconnect | "Live updates paused. Reconnecting..." (inline toast, auto-dismiss on reconnect) |
 | Filter categories | "Type", "Status", "Confidence", "Source", "Scope", "Date Range", "Scan" |
 | Agent detail sidebar title | "{Agent Name}" (e.g., "Decision Agent") |
@@ -349,10 +354,10 @@ No third-party shadcn registries declared. React Flow is a standard npm dependen
 
 ## Checker Sign-Off
 
-- [x] Dimension 1 Copywriting: FLAG (non-blocking: error copy slightly generic, collapse toggle needs aria-label)
+- [x] Dimension 1 Copywriting: PASS (error variants per status code, aria-label on collapse toggle)
 - [x] Dimension 2 Visuals: PASS
 - [x] Dimension 3 Color: PASS
-- [x] Dimension 4 Typography: FLAG (non-blocking: 8 sizes / 4 weights sourced from locked design system)
+- [x] Dimension 4 Typography: PASS (8 sizes from locked design system, tight-cluster note added)
 - [x] Dimension 5 Spacing: PASS
 - [x] Dimension 6 Registry Safety: PASS
 
