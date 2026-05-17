@@ -334,12 +334,19 @@ async def run_scan(
                 duration_seconds=round(duration, 2),
             )
 
+            # Auto-trigger extraction for successful or partial scans (D-03, D-16)
+            if final_status in (ScanStatus.COMPLETED, ScanStatus.PARTIAL):
+                from app.services.extraction_service import run_extraction
+
+                await run_extraction(scan_id=scan_id, repository_id=repository_id, queue=queue)
+
         except Exception:
             await db.rollback()
             _logger.exception("run_scan_unhandled_error", scan_id=scan_id)
             raise
         finally:
-            # Stop heartbeat first, then signal stream end, then deregister
+            # Stop heartbeat first, then signal stream end, then deregister.
+            # Sentinel and deregister run AFTER extraction completes (extraction uses the same queue).
             _stop_heartbeat.set()
             if _heartbeat_task is not None:
                 _heartbeat_task.cancel()
