@@ -99,7 +99,7 @@ Plans:
 
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — ORM models (Memory + ExtractionRun), LLM provider protocol with OpenAI implementation, token chunker, DecisionAgent specialist (EXTR-01, EXTR-02, EXTR-03, EXTR-05)
+- [x] 03-01-PLAN.md — ORM models (Memory + ExtractionRun), LLM provider protocol with OpenAI implementation, token chunker, DecisionAgent specialist (EXTR-01, EXTR-02, EXTR-03, EXTR-05)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -185,7 +185,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation & Authorization | 3/3 | Complete | 2026-05-16 |
 | 2. Ingestion & Event Streaming | 3/3 | Complete | 2026-05-16 |
-| 3. Extraction Pipeline | 0/3 | Not started | - |
+| 3. Extraction Pipeline | 1/3 | In progress | - |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
 | 5. Dashboard & Orchestration View | 0/4 | Not started | - |
 | 6. Architecture Diagrams & Incremental Scanning | 0/3 | Not started | - |

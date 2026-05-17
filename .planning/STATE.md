@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 2 Plan 03 complete
-last_updated: "2026-05-16T21:47:00.000Z"
-last_activity: 2026-05-16 -- Phase 02 Plan 03 executed
+stopped_at: Completed 02-03-PLAN.md (Phase 2 complete)
+last_updated: "2026-05-16T23:52:33.005Z"
+last_activity: 2026-05-16 -- Phase 3 execution started
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 9
-  completed_plans: 6
-  percent: 67
+  completed_plans: 7
+  percent: 39
 ---
 
 # Project State
@@ -21,24 +21,24 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-16)
 
 **Core value:** Engineering teams can reliably discover why a codebase is the way it is, what was tried before, and what the team has learned, without having to reconstruct that history from scattered repository artifacts.
-**Current focus:** Phase 1: Foundation & Authorization
+**Current focus:** Phase 3 — Extraction Pipeline
 
 ## Current Position
 
-Phase: 2 of 6 (Ingestion & Event Streaming) - COMPLETE
-Plan: 3 of 3 in current phase (02-03 complete)
-Status: Executing
-Last activity: 2026-05-16 -- Phase 02 Plan 03 executed
+Phase: 3 (Extraction Pipeline) — EXECUTING
+Plan: 2 of 3
+Status: Executing Phase 3
+Last activity: 2026-05-17 -- Completed 03-01 (extraction pipeline foundation)
 
-Progress: [##########] 100% (Phase 2)
+Progress: [#############] 33% (Phase 3)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 6
-- Average duration: 7.5 min
-- Total execution time: 0.75 hours
+- Total plans completed: 7
+- Average duration: 7.3 min
+- Total execution time: 0.85 hours
 
 **By Phase:**
 
@@ -46,10 +46,11 @@ Progress: [##########] 100% (Phase 2)
 |-------|-------|-------|----------|
 | 01 | 3/3 | 28 min | 9.3 min |
 | 02 | 3/3 | 17 min | 5.7 min |
+| 03 | 1/3 | 6 min | 6 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 6 min, 7 min, 5 min, 5 min, 7 min
+- Last 5 plans: 7 min, 5 min, 5 min, 7 min, 6 min
 - Trend: stable
 
 *Updated after each plan completion*
@@ -61,6 +62,8 @@ Progress: [##########] 100% (Phase 2)
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- LLMProvider as Protocol (not ABC) for structural subtyping of provider adapters
+- ExtractionRefusalError separates safety refusals from transport errors in agent error handling
 - Database-first durability: all state persisted in PostgreSQL before rendered or trusted
 - Trust dependency ordering drives phase sequence: authorization before artifacts before extraction before confidence before activation before curation before UI
 - "AI proposes, deterministic system commits" boundary for extraction pipeline
@@ -98,6 +101,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-16T21:47:00.000Z
-Stopped at: Completed 02-03-PLAN.md (Phase 2 complete)
-Resume file: Next phase
+Last session: 2026-05-17T00:00:00.000Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: .planning/phases/03-extraction-pipeline/03-02-PLAN.md
