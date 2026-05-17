@@ -20,7 +20,7 @@ type MemoryListProps = {
 const CONFIDENCE_FILTERS = ["all", "high", "medium", "low"] as const;
 type ConfidenceFilter = (typeof CONFIDENCE_FILTERS)[number];
 
-const STATUS_FILTERS = ["all", "CANDIDATE", "CONFIRMED", "FLAGGED", "DISMISSED"] as const;
+const STATUS_FILTERS = ["all", "candidate", "confirmed", "flagged", "dismissed"] as const;
 type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 const DEBOUNCE_MS = 300;
@@ -120,7 +120,7 @@ export function MemoryList({ scanId }: MemoryListProps) {
           {STATUS_FILTERS.map((status) => (
             <FilterChip
               key={status}
-              label={status === "all" ? "All status" : status.toLowerCase()}
+              label={status === "all" ? "All status" : status}
               active={statusFilter === status}
               onClick={() => setStatusFilter(status)}
             />

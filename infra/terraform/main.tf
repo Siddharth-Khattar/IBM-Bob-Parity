@@ -145,6 +145,14 @@ resource "google_secret_manager_secret" "db_url" {
   depends_on = [google_project_service.enabled]
 }
 
+resource "google_secret_manager_secret" "llm_api_key" {
+  secret_id = "APP_LLM_API_KEY"
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.enabled]
+}
+
 resource "google_secret_manager_secret_version" "db_url_val" {
   secret = google_secret_manager_secret.db_url.id
   secret_data = format(
@@ -163,6 +171,12 @@ data "google_compute_default_service_account" "default" {
 
 resource "google_secret_manager_secret_iam_member" "db_url_access" {
   secret_id = google_secret_manager_secret.db_url.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${data.google_compute_default_service_account.default.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "llm_api_key_access" {
+  secret_id = google_secret_manager_secret.llm_api_key.id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${data.google_compute_default_service_account.default.email}"
 }

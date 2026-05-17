@@ -8,6 +8,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from app.extraction.agents import ALL_AGENTS, BaseExtractionAgent
+from app.extraction.llm.protocol import LLMProviderError
 from app.extraction.schemas import ExtractedMemory
 
 if TYPE_CHECKING:
@@ -51,6 +52,8 @@ async def dispatch_extraction(
     for i, result in enumerate(results):
         agent = agents[i]
         if isinstance(result, BaseException):
+            if isinstance(result, LLMProviderError):
+                raise result
             logger.warning(
                 "Agent %s failed during extraction: %s",
                 agent.agent_type,

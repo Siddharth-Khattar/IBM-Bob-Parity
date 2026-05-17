@@ -133,20 +133,20 @@ export function useBulkAction(params: FetchMemoriesParams) {
 function deriveOptimisticStatus(action: MemoryActionPayload["action"]): string {
   switch (action) {
     case "dismiss":
-      return "DISMISSED";
+      return "dismissed";
     case "flag":
-      return "FLAGGED";
+      return "flagged";
     case "confirm":
-      return "CONFIRMED";
+      return "confirmed";
     case "merge":
-      return "MERGED";
+      return "dismissed";
     case "supersede":
-      return "SUPERSEDED";
+      return "dismissed";
     case "unmerge":
-      return "CANDIDATE";
+      return "candidate";
     case "edit":
-      return "CANDIDATE";
+      return "candidate";
     default:
-      return "CANDIDATE";
+      return "candidate";
   }
 }

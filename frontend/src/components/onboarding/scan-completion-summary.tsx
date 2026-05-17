@@ -3,6 +3,7 @@
 
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { motion } from "motion/react";
+import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ type ScanCompletionSummaryProps = {
   durationSeconds: number;
   scanStatus: "completed" | "partial" | "failed";
   failedSourceTypes: { id: string; label: string }[];
-  repositoryId: string;
+  scanId: string;
   onRetryFailed: () => void;
   isRetrying: boolean;
 };
@@ -39,7 +40,7 @@ export function ScanCompletionSummary({
   durationSeconds,
   scanStatus,
   failedSourceTypes,
-  repositoryId,
+  scanId,
   onRetryFailed,
   isRetrying,
 }: ScanCompletionSummaryProps) {
@@ -136,7 +137,7 @@ export function ScanCompletionSummary({
         className="flex flex-col gap-3 sm:flex-row"
       >
         <Button size="lg" className="flex-1 bg-brand hover:bg-brand-hover" asChild>
-          <a href={`/repos/${repositoryId}`}>Explore Repository</a>
+          <Link to={`/memories?scanId=${encodeURIComponent(scanId)}`}>Explore Memories</Link>
         </Button>
         {isPartial && (
           <Button

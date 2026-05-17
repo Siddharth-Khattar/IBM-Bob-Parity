@@ -45,7 +45,7 @@ export function MemoryCard({ memory, selected, onSelect, onAction }: MemoryCardP
     onSelect(memory.id, !selected);
   }, [memory.id, selected, onSelect]);
 
-  const isDismissed = memory.status === "DISMISSED";
+  const isDismissed = memory.status === "dismissed";
 
   return (
     <div
@@ -86,9 +86,9 @@ export function MemoryCard({ memory, selected, onSelect, onAction }: MemoryCardP
             >
               {memory.confidence_level}
             </span>
-            {memory.status !== "CANDIDATE" && (
+            {memory.status !== "candidate" && (
               <span className="inline-flex items-center rounded-sm border border-brand/20 bg-brand-soft px-2 py-0.5 font-utility text-[11px] font-medium text-brand">
-                {memory.status.toLowerCase()}
+                {memory.status}
               </span>
             )}
           </div>

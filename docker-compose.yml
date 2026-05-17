@@ -37,6 +37,11 @@ services:
       APP_LOG_FORMAT: ${APP_LOG_FORMAT:-json}
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
       APP_DOCS_ENABLED: ${APP_DOCS_ENABLED:-true}
+      APP_LLM_PROVIDER: ${APP_LLM_PROVIDER:-openai}
+      APP_LLM_MODEL: ${APP_LLM_MODEL:-gpt-5.4-mini}
+      APP_LLM_API_KEY: ${APP_LLM_API_KEY:-}
+      APP_LLM_TEMPERATURE: ${APP_LLM_TEMPERATURE:-0.1}
+      APP_LLM_MAX_CHUNK_TOKENS: ${APP_LLM_MAX_CHUNK_TOKENS:-7500}
       PORT: "8000"
     depends_on:
       db:

@@ -125,7 +125,8 @@ See `infra/terraform/README.md` for the GCP first-run playbook (creating the pro
 ## Secrets
 
 - Local: `.env` is the only secret-bearing file. It is gitignored. Copy from `.env.example` via `make env`.
-- Cloud: Cloud Run injects `APP_DATABASE_URL` from Secret Manager at runtime; GitHub Actions does not store the DB secret.
+- Cloud: Cloud Run injects `APP_DATABASE_URL` and `APP_LLM_API_KEY` from Secret Manager at runtime; GitHub Actions does not store secret values.
+- LLM key: Terraform creates the `APP_LLM_API_KEY` secret container only. Add the secret version out-of-band with `gcloud secrets versions add APP_LLM_API_KEY --data-file=/path/to/key-file` before deploying extraction.
 - Browser CORS: deploy updates `APP_CORS_ORIGINS` to the exact frontend origin after the frontend URL exists. Set `FRONTEND_ORIGIN` in GitHub repo variables when using a custom domain.
 - Terraform: pass `db_password` through `TF_VAR_db_password` (or a gitignored `terraform.tfvars`) — never commit `*.tfvars`.
 

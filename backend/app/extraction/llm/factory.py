@@ -5,16 +5,23 @@ from __future__ import annotations
 
 from app.config import Settings
 from app.extraction.llm.openai_provider import OpenAIProvider
-from app.extraction.llm.protocol import LLMProvider
+from app.extraction.llm.protocol import LLMConfigurationError, LLMProvider
 
 
 def create_llm_provider(settings: Settings) -> LLMProvider:
     """Instantiate the configured LLM provider.
 
     Reads settings.llm_provider to determine which concrete adapter to build.
-    Raises ValueError if the configured provider is not supported.
+    Raises LLMConfigurationError if the configured provider is incomplete or unsupported.
     """
     if settings.llm_provider == "openai":
-        return OpenAIProvider(api_key=settings.llm_api_key, model=settings.llm_model)
+        if not settings.llm_api_key.strip():
+            raise LLMConfigurationError("APP_LLM_API_KEY must be set when APP_LLM_PROVIDER=openai.")
+        return OpenAIProvider(
+            api_key=settings.llm_api_key,
+            model=settings.llm_model,
+            temperature=settings.llm_temperature,
+            max_chunk_tokens=settings.llm_max_chunk_tokens,
+        )
 
-    raise ValueError(f"Unsupported LLM provider: {settings.llm_provider!r}. Supported: 'openai'")
+    raise LLMConfigurationError(f"Unsupported APP_LLM_PROVIDER {settings.llm_provider!r}. Supported providers: openai.")

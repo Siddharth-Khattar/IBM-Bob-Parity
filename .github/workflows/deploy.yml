@@ -161,8 +161,8 @@ jobs:
             --port "8000" \
             --allow-unauthenticated \
             --set-cloudsql-instances "${DB_INSTANCE_CONNECTION_NAME}" \
-            --update-secrets "APP_DATABASE_URL=APP_DATABASE_URL:latest" \
-            --update-env-vars "APP_ENVIRONMENT=production,APP_LOG_FORMAT=json,APP_DOCS_ENABLED=false" \
+            --update-secrets "APP_DATABASE_URL=APP_DATABASE_URL:latest,APP_LLM_API_KEY=APP_LLM_API_KEY:latest" \
+            --update-env-vars "APP_ENVIRONMENT=production,APP_LOG_FORMAT=json,APP_DOCS_ENABLED=false,APP_LLM_PROVIDER=openai,APP_LLM_MODEL=gpt-5.4-mini" \
             --startup-probe "httpGet.path=/readyz,httpGet.port=8000,initialDelaySeconds=0,failureThreshold=24,timeoutSeconds=3,periodSeconds=10" \
             --liveness-probe "httpGet.path=/healthz,httpGet.port=8000,initialDelaySeconds=10,failureThreshold=3,timeoutSeconds=3,periodSeconds=30" \
             --format="value(status.url)" > backend_url.txt

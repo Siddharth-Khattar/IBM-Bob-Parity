@@ -190,6 +190,7 @@ export function OnboardingPage() {
             lastEventId: snapshot.last_event_id,
             isReconnecting: false,
             extractionStatus: null,
+            extractionErrorMessage: null,
             agentStatuses: {},
             agentMemoryCounts: {},
             totalMemoriesExtracted: 0,
@@ -464,13 +465,14 @@ export function OnboardingPage() {
                     : "failed"
                 }
                 failedSourceTypes={failedSourceTypes}
-                repositoryId={scanMutation.data?.repository_id ?? ""}
+                scanId={activeScanId ?? ""}
                 onRetryFailed={handleRetryFailed}
                 isRetrying={isRetrying}
               />
 
               <ExtractionProgress
                 extractionStatus={completionState.extractionStatus}
+                extractionErrorMessage={completionState.extractionErrorMessage}
                 agentStatuses={completionState.agentStatuses}
                 agentMemoryCounts={completionState.agentMemoryCounts}
                 totalMemoriesExtracted={completionState.totalMemoriesExtracted}

@@ -70,7 +70,7 @@ class Settings(BaseSettings):
 
     # LLM extraction settings — APP_* prefix inherited from model_config
     llm_provider: str = Field(default="openai", description="LLM provider: openai, anthropic.")
-    llm_model: str = Field(default="gpt-4o", description="Model name for extraction calls.")
+    llm_model: str = Field(default="gpt-5.4-mini", description="Model name for extraction calls.")
     llm_api_key: str = Field(default="", description="API key for the configured LLM provider.")
     llm_temperature: float = Field(default=0.1, description="Temperature for extraction calls.")
     llm_max_chunk_tokens: int = Field(default=7500, description="Max tokens per artifact chunk.")

@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from app.extraction.chunker import chunk_artifacts, serialize_artifact
-from app.extraction.llm.protocol import ExtractionRefusalError
+from app.extraction.llm.protocol import ExtractionRefusalError, LLMProviderError
 from app.extraction.schemas import ExtractedMemory, ExtractionResult
 
 if TYPE_CHECKING:
@@ -84,6 +84,8 @@ class BaseExtractionAgent(ABC):
                     len(chunks),
                     exc.refusal,
                 )
+            except LLMProviderError:
+                raise
             except Exception:
                 logger.exception(
                     "Agent %s chunk %d/%d: unexpected error during extraction",

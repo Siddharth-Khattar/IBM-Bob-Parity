@@ -60,6 +60,14 @@ gh variable set DB_INSTANCE_CONNECTION_NAME --body "$(terraform output -raw db_i
 
 The first `deploy.yml` run will replace the placeholder hello images with freshly built backend/frontend images, execute the migration job before rolling the backend service, and then update backend CORS to the exact frontend origin. Terraform's `lifecycle.ignore_changes` keeps it from fighting CI on every push.
 
+Before deploying extraction, add the OpenAI key as a Secret Manager version outside Terraform so the key is not written to Terraform state:
+
+```sh
+gcloud secrets versions add APP_LLM_API_KEY --data-file=/path/to/key-file
+```
+
+The deploy workflow wires Cloud Run with `APP_LLM_API_KEY=APP_LLM_API_KEY:latest`, while Terraform only owns the secret container and runtime IAM access.
+
 ## Two ways to provide secrets
 
 1. **`TF_VAR_*` env vars.** Preferred for CI and shared workstations:

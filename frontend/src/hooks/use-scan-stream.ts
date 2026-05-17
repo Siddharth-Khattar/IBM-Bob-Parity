@@ -23,7 +23,8 @@ export type ScanProgressState = {
   durationSeconds: number;
   lastEventId: number | null;
   isReconnecting: boolean;
-  extractionStatus: "running" | "completed" | null;
+  extractionStatus: "running" | "completed" | "failed" | null;
+  extractionErrorMessage: string | null;
   agentStatuses: Record<string, AgentStatus>;
   agentMemoryCounts: Record<string, number>;
   totalMemoriesExtracted: number;
@@ -42,6 +43,7 @@ const INITIAL_STATE: ScanProgressState = {
   lastEventId: null,
   isReconnecting: false,
   extractionStatus: null,
+  extractionErrorMessage: null,
   agentStatuses: {},
   agentMemoryCounts: {},
   totalMemoriesExtracted: 0,
@@ -189,7 +191,12 @@ export function useScanStream(scanId: string | null): ScanProgressState {
         if (newId !== null) {
           sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
         }
-        return { ...prev, lastEventId: newId, extractionStatus: "running" };
+        return {
+          ...prev,
+          lastEventId: newId,
+          extractionStatus: "running",
+          extractionErrorMessage: null,
+        };
       });
     });
 
@@ -256,6 +263,32 @@ export function useScanStream(scanId: string | null): ScanProgressState {
         es.close();
       } catch (err) {
         logger.error("Failed to parse extraction_completed event", { scanId, error: String(err) });
+      }
+    });
+
+    es.addEventListener("extraction_failed", (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data) as { error_message?: string };
+        const eventId = parseEventId(e.lastEventId, null);
+        setState((prev) => {
+          const newId = eventId ?? prev.lastEventId;
+          if (newId !== null) {
+            sessionStorage.setItem(STORAGE_KEY_LAST_EVENT_ID, String(newId));
+          }
+          return {
+            ...prev,
+            lastEventId: newId,
+            extractionStatus: "failed",
+            extractionErrorMessage:
+              data.error_message ??
+              "Memory extraction failed. Check backend configuration and logs.",
+          };
+        });
+        sessionStorage.removeItem(STORAGE_KEY_SCAN_ID);
+        sessionStorage.removeItem(STORAGE_KEY_LAST_EVENT_ID);
+        es.close();
+      } catch (err) {
+        logger.error("Failed to parse extraction_failed event", { scanId, error: String(err) });
       }
     });
 

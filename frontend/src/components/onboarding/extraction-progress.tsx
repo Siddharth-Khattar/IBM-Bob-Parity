@@ -1,14 +1,15 @@
 // ABOUTME: Displays real-time extraction progress showing each agent's status and memory count.
 // ABOUTME: Renders below scan completion summary during the extraction phase of the pipeline.
 
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { motion } from "motion/react";
 
 import type { AgentStatus } from "@/hooks/use-scan-stream";
 import { cn } from "@/lib/utils";
 
 type ExtractionProgressProps = {
-  extractionStatus: "running" | "completed" | null;
+  extractionStatus: "running" | "completed" | "failed" | null;
+  extractionErrorMessage: string | null;
   agentStatuses: Record<string, AgentStatus>;
   agentMemoryCounts: Record<string, number>;
   totalMemoriesExtracted: number;
@@ -37,6 +38,7 @@ const REVEAL_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function ExtractionProgress({
   extractionStatus,
+  extractionErrorMessage,
   agentStatuses,
   agentMemoryCounts,
   totalMemoriesExtracted,
@@ -60,52 +62,66 @@ export function ExtractionProgress({
         {extractionStatus === "completed" && (
           <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
         )}
+        {extractionStatus === "failed" && (
+          <AlertTriangle className="size-4 text-danger" aria-hidden="true" />
+        )}
         <p className="font-utility text-[12px] font-semibold uppercase tracking-[0.10em] text-ink-soft">
-          {extractionStatus === "running" ? "Extracting memories..." : "Extraction complete"}
+          {extractionStatus === "running" && "Extracting memories..."}
+          {extractionStatus === "completed" && "Extraction complete"}
+          {extractionStatus === "failed" && "Extraction failed"}
         </p>
       </div>
 
+      {extractionStatus === "failed" && (
+        <div className="rounded-md border border-danger/20 bg-danger-bg p-3 text-[13px] leading-relaxed text-danger">
+          {extractionErrorMessage ??
+            "Memory extraction failed. Check backend configuration and logs."}
+        </div>
+      )}
+
       {/* Agent list */}
-      <ul className="space-y-2" aria-label="Extraction agent progress">
-        {visibleAgents.map((agentType) => {
-          const status = agentStatuses[agentType];
-          const memoryCount = agentMemoryCounts[agentType];
-          const label = AGENT_LABELS[agentType] ?? agentType;
+      {extractionStatus !== "failed" && (
+        <ul className="space-y-2" aria-label="Extraction agent progress">
+          {visibleAgents.map((agentType) => {
+            const status = agentStatuses[agentType];
+            const memoryCount = agentMemoryCounts[agentType];
+            const label = AGENT_LABELS[agentType] ?? agentType;
 
-          return (
-            <li
-              key={agentType}
-              className="flex items-center justify-between rounded-md px-3 py-2 transition-colors duration-[160ms]"
-            >
-              <div className="flex items-center gap-2.5">
-                {status === "running" && (
-                  <Loader2 className="size-3.5 animate-spin text-ink-muted" aria-hidden="true" />
-                )}
-                {status === "completed" && (
-                  <CheckCircle2 className="size-3.5 text-success" aria-hidden="true" />
-                )}
-                {status === "failed" && (
-                  <span className="size-3.5 rounded-full bg-danger" aria-hidden="true" />
-                )}
-                <span
-                  className={cn(
-                    "text-[14px] leading-normal",
-                    status === "completed" ? "text-ink" : "text-ink-soft",
+            return (
+              <li
+                key={agentType}
+                className="flex items-center justify-between rounded-md px-3 py-2 transition-colors duration-[160ms]"
+              >
+                <div className="flex items-center gap-2.5">
+                  {status === "running" && (
+                    <Loader2 className="size-3.5 animate-spin text-ink-muted" aria-hidden="true" />
                   )}
-                >
-                  {label}
-                </span>
-              </div>
+                  {status === "completed" && (
+                    <CheckCircle2 className="size-3.5 text-success" aria-hidden="true" />
+                  )}
+                  {status === "failed" && (
+                    <span className="size-3.5 rounded-full bg-danger" aria-hidden="true" />
+                  )}
+                  <span
+                    className={cn(
+                      "text-[14px] leading-normal",
+                      status === "completed" ? "text-ink" : "text-ink-soft",
+                    )}
+                  >
+                    {label}
+                  </span>
+                </div>
 
-              {status === "completed" && memoryCount !== undefined && (
-                <span className="inline-flex items-center rounded-sm border border-success/20 bg-success-bg px-2 py-0.5 font-utility text-[11px] font-medium text-success">
-                  {memoryCount} {memoryCount === 1 ? "memory" : "memories"}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                {status === "completed" && memoryCount !== undefined && (
+                  <span className="inline-flex items-center rounded-sm border border-success/20 bg-success-bg px-2 py-0.5 font-utility text-[11px] font-medium text-success">
+                    {memoryCount} {memoryCount === 1 ? "memory" : "memories"}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {/* Summary chip when extraction is complete */}
       {extractionStatus === "completed" && (

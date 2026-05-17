@@ -18,6 +18,7 @@ from app.db.models.source_artifact import FetchStatus, SourceArtifact
 from app.extraction.agents import ALL_AGENTS
 from app.extraction.dispatcher import dispatch_extraction
 from app.extraction.llm.factory import create_llm_provider
+from app.extraction.llm.protocol import LLMProviderError
 from app.extraction.merger import merge_and_persist
 from app.extraction.reconciler import activate_survivors, reconcile_fuzzy_duplicates
 from app.logging import get_logger
@@ -208,19 +209,26 @@ async def run_extraction(
                 agents_succeeded=len(agent_results),
             )
 
-        except Exception:
+        except Exception as exc:
             await db.rollback()
             _logger.exception("run_extraction_unhandled_error", scan_id=scan_id)
-            # Emit a failure event so the frontend knows extraction failed
+            error_payload = _build_failure_payload(exc)
             try:
                 async with _session_factory() as err_db:
                     await _emit_event(
                         err_db,
                         queue,
                         scan_uuid,
-                        "extraction_completed",
-                        {"total_memories": 0, "error": True},
+                        "extraction_failed",
+                        error_payload,
                     )
                     await err_db.commit()
             except Exception:
                 _logger.exception("run_extraction_error_event_failed", scan_id=scan_id)
+
+
+def _build_failure_payload(exc: Exception) -> dict[str, str]:
+    """Build a user-visible but non-secret extraction failure payload."""
+    if isinstance(exc, LLMProviderError):
+        return {"error_type": exc.kind, "error_message": str(exc)[:300]}
+    return {"error_type": "unexpected", "error_message": "Extraction failed unexpectedly."}

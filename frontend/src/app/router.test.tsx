@@ -14,6 +14,10 @@ vi.mock("@lottiefiles/dotlottie-react", () => ({
   ),
 }));
 
+vi.mock("@shared/api/generated/sdk.gen", () => ({
+  listMemories: () => Promise.resolve({ data: [] }),
+}));
+
 import { QueryClient } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -48,6 +52,13 @@ describe("router", () => {
   it("renders the design system page at /design-system", () => {
     renderAt("/design-system");
     expect(screen.getByRole("heading", { level: 1, name: /numbers/i })).toBeInTheDocument();
+  });
+
+  it("renders the scan-scoped memories page at /memories", () => {
+    renderAt("/memories?scanId=scan-123");
+    expect(
+      screen.getByRole("heading", { level: 1, name: /extracted memories/i }),
+    ).toBeInTheDocument();
   });
 
   it("renders the not-found page for unknown paths", () => {

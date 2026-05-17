@@ -10,12 +10,44 @@ from pydantic import BaseModel
 T = TypeVar("T", bound=BaseModel)
 
 
-class ExtractionRefusalError(Exception):
-    """Raised when the LLM refuses to produce structured output (safety filter or content policy)."""
+class LLMProviderError(Exception):
+    """Base class for typed LLM provider failures surfaced to extraction orchestration."""
+
+    kind = "provider_error"
+
+
+class ExtractionRefusalError(LLMProviderError):
+    """Raised when the LLM refuses to produce structured output."""
+
+    kind = "refusal"
 
     def __init__(self, refusal: str) -> None:
         self.refusal = refusal
         super().__init__(f"LLM refused extraction: {refusal}")
+
+
+class LLMConfigurationError(LLMProviderError):
+    """Raised when the configured provider cannot be initialized safely."""
+
+    kind = "configuration"
+
+
+class LLMAuthenticationError(LLMProviderError):
+    """Raised when the provider rejects credentials."""
+
+    kind = "authentication"
+
+
+class LLMRateLimitError(LLMProviderError):
+    """Raised when the provider rate-limits extraction."""
+
+    kind = "rate_limit"
+
+
+class LLMTransientError(LLMProviderError):
+    """Raised when a retryable provider or network failure prevents extraction."""
+
+    kind = "transient"
 
 
 class LLMProvider(Protocol):
@@ -27,7 +59,10 @@ class LLMProvider(Protocol):
         system_prompt: str,
         user_content: str,
         response_model: type[T],
-        temperature: float = 0.1,
+        temperature: float | None = None,
     ) -> T: ...
+
+    @property
+    def max_chunk_tokens(self) -> int: ...
 
     def count_tokens(self, text: str) -> int: ...

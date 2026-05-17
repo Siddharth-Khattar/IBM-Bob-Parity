@@ -53,7 +53,7 @@ def serialize_artifact(artifact: SourceArtifact) -> str:
 def chunk_artifacts(
     artifacts: list[SourceArtifact],
     provider: LLMProvider,
-    max_tokens: int = MAX_CHUNK_TOKENS,
+    max_tokens: int | None = None,
 ) -> list[list[SourceArtifact]]:
     """Group artifacts into chunks that fit within the token budget.
 
@@ -63,13 +63,14 @@ def chunk_artifacts(
     chunks: list[list[SourceArtifact]] = []
     current_chunk: list[SourceArtifact] = []
     current_tokens = 0
+    token_budget = max_tokens if max_tokens is not None else provider.max_chunk_tokens
 
     for artifact in artifacts:
         text = serialize_artifact(artifact)
         token_count = provider.count_tokens(text)
 
         # If adding this artifact would exceed the budget and we already have items, flush
-        if current_tokens + token_count > max_tokens and current_chunk:
+        if current_tokens + token_count > token_budget and current_chunk:
             chunks.append(current_chunk)
             current_chunk = []
             current_tokens = 0
