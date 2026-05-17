@@ -33,10 +33,20 @@ class _FakeAdapter:
     ) -> list[ArtifactPayload]:
         return []
 
+    async def fetch_code(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 20
+    ) -> list[ArtifactPayload]:
+        return []
+
+    async def fetch_reviews(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 20
+    ) -> list[ArtifactPayload]:
+        return []
+
     async def fetch_commits(
         self, owner: str, repo: str, access_token: str | None = None, limit: int = 30
     ) -> list[ArtifactPayload]:
-        content = {"sha": "abc123", "message": "Add source attempts"}
+        content: dict[str, object] = {"sha": "abc123", "message": "Add source attempts"}
         return [
             ArtifactPayload(
                 provider="github",
@@ -47,6 +57,21 @@ class _FakeAdapter:
                 content_hash="hash",
             )
         ]
+
+    async def fetch_issues(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 30
+    ) -> list[ArtifactPayload]:
+        return []
+
+    async def fetch_wiki(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 50
+    ) -> list[ArtifactPayload]:
+        return []
+
+    async def fetch_pipelines(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 20
+    ) -> list[ArtifactPayload]:
+        return []
 
 
 def _session_maker() -> async_sessionmaker[AsyncSession]:
@@ -68,12 +93,16 @@ async def test_source_capabilities_advertise_only_implemented_defaults(client: A
     assert sources["pull_requests"]["default_selected"] is True
     assert sources["commits"]["supported"] is True
     assert sources["commits"]["default_selected"] is True
-    assert sources["code"]["supported"] is False
-    assert sources["code"]["unsupported_reason"] == "Code fetching is not implemented yet."
+    assert sources["code"]["supported"] is True
+    assert sources["code"]["default_selected"] is False
+    assert sources["reviews"]["supported"] is True
+    assert sources["issues"]["supported"] is True
+    assert sources["wiki"]["supported"] is True
+    assert sources["pipelines"]["supported"] is True
 
 
 @pytest.mark.anyio
-async def test_create_scan_rejects_unsupported_and_unknown_source_types(client: AsyncClient) -> None:
+async def test_create_scan_rejects_unknown_source_types(client: AsyncClient) -> None:
     response = await client.post(
         "/api/v1/scans",
         json={
@@ -86,9 +115,7 @@ async def test_create_scan_rejects_unsupported_and_unknown_source_types(client: 
     assert response.status_code == 422
     detail = response.json()["detail"]
     assert detail["invalid_source_types"] == ["unknown"]
-    assert detail["unsupported_source_types"] == [
-        {"source_type": "code", "reason": "Code fetching is not implemented yet."}
-    ]
+    assert detail["unsupported_source_types"] == []
 
 
 @pytest.mark.anyio

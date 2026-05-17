@@ -26,8 +26,38 @@ class ArtifactPayload:
     source_type: SourceType
     external_id: str
     url: str
-    content: dict
+    content: dict[str, object]
     content_hash: str
+
+
+def build_artifact_content(
+    *,
+    title: str,
+    body: str,
+    author: str,
+    created_at: str | None,
+    updated_at: str | None,
+    source_url: str,
+    source_type: SourceType,
+    provider_metadata: dict[str, object] | None,
+    raw: object,
+    comments: list[dict[str, object]] | None = None,
+) -> dict[str, object]:
+    """Create the normalized payload shape consumed by extraction agents."""
+    content: dict[str, object] = {
+        "title": title,
+        "body": body,
+        "author": author,
+        "created_at": created_at,
+        "updated_at": updated_at,
+        "source_url": source_url,
+        "source_type": source_type.value,
+        "provider_metadata": provider_metadata or {},
+        "raw": raw,
+    }
+    if comments is not None:
+        content["comments"] = comments
+    return content
 
 
 class VCSAdapter(Protocol):
@@ -44,6 +74,14 @@ class VCSAdapter(Protocol):
     ) -> dict[SourceType, int]: ...
 
     async def fetch_pull_requests(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 20
+    ) -> list[ArtifactPayload]: ...
+
+    async def fetch_code(
+        self, owner: str, repo: str, access_token: str | None = None, limit: int = 20
+    ) -> list[ArtifactPayload]: ...
+
+    async def fetch_reviews(
         self, owner: str, repo: str, access_token: str | None = None, limit: int = 20
     ) -> list[ArtifactPayload]: ...
 

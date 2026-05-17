@@ -65,9 +65,33 @@ def deregister_scan_queue(scan_id: str) -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _DEPTH_LIMITS: dict[str, dict[str, int]] = {
-    "quick": {"pull_requests": 20, "commits": 30},
-    "standard": {"pull_requests": 50, "commits": 75},
-    "deep": {"pull_requests": 100, "commits": 150},
+    "quick": {
+        "code": 20,
+        "pull_requests": 20,
+        "reviews": 20,
+        "issues": 20,
+        "commits": 30,
+        "wiki": 10,
+        "pipelines": 10,
+    },
+    "standard": {
+        "code": 50,
+        "pull_requests": 50,
+        "reviews": 50,
+        "issues": 50,
+        "commits": 75,
+        "wiki": 25,
+        "pipelines": 25,
+    },
+    "deep": {
+        "code": 100,
+        "pull_requests": 100,
+        "reviews": 100,
+        "issues": 100,
+        "commits": 150,
+        "wiki": 50,
+        "pipelines": 50,
+    },
 }
 
 
@@ -297,8 +321,13 @@ async def run_scan(
 
             # Build fetch map for source types that have fetchers
             fetch_map: dict[str, SourceFetcher] = {
+                SourceType.CODE.value: adapter.fetch_code,
                 SourceType.PULL_REQUESTS.value: adapter.fetch_pull_requests,
+                SourceType.REVIEWS.value: adapter.fetch_reviews,
+                SourceType.ISSUES.value: adapter.fetch_issues,
                 SourceType.COMMITS.value: adapter.fetch_commits,
+                SourceType.WIKI.value: adapter.fetch_wiki,
+                SourceType.PIPELINES.value: adapter.fetch_pipelines,
             }
 
             for source_type in source_types:
@@ -521,23 +550,25 @@ async def ingest_artifacts(
     adapter = get_vcs_adapter(repository.provider, access_token)
     total_count = 0
 
-    fetch_map: dict[str, object] = {
-        SourceType.PULL_REQUESTS: adapter.fetch_pull_requests,
-        SourceType.COMMITS: adapter.fetch_commits,
-        SourceType.ISSUES: adapter.fetch_issues,
-        SourceType.WIKI: adapter.fetch_wiki,
-        SourceType.PIPELINES: adapter.fetch_pipelines,
+    fetch_map: dict[str, SourceFetcher] = {
+        SourceType.CODE.value: adapter.fetch_code,
+        SourceType.PULL_REQUESTS.value: adapter.fetch_pull_requests,
+        SourceType.REVIEWS.value: adapter.fetch_reviews,
+        SourceType.ISSUES.value: adapter.fetch_issues,
+        SourceType.COMMITS.value: adapter.fetch_commits,
+        SourceType.WIKI.value: adapter.fetch_wiki,
+        SourceType.PIPELINES.value: adapter.fetch_pipelines,
     }
 
     for source_type in source_types:
         fetcher = fetch_map.get(source_type)
         if fetcher is None:
-            # CODE type and unknown types are skipped in artifact fetching
             _logger.debug("skipping_source_type", source_type=source_type)
             continue
 
         try:
-            payloads = await fetcher(repository.owner, repository.name, access_token)  # type: ignore[operator]
+            limit = _get_limit("standard", source_type)
+            payloads = await fetcher(repository.owner, repository.name, access_token, limit)
         except Exception:
             _logger.exception("fetch_failed", source_type=source_type, repo=f"{repository.owner}/{repository.name}")
             continue
