@@ -8,10 +8,10 @@ last_updated: "2026-05-16T23:52:33.005Z"
 last_activity: 2026-05-16 -- Phase 3 execution started
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 9
-  completed_plans: 8
-  percent: 44
+  completed_plans: 9
+  percent: 50
 ---
 
 # Project State
@@ -25,20 +25,20 @@ See: .planning/PROJECT.md (updated 2026-05-16)
 
 ## Current Position
 
-Phase: 3 (Extraction Pipeline) — EXECUTING
+Phase: 3 (Extraction Pipeline) — COMPLETE
 Plan: 3 of 3
-Status: Executing Phase 3
-Last activity: 2026-05-17 -- Completed 03-02 (extraction pipeline wiring)
+Status: Phase 3 Complete
+Last activity: 2026-05-17 -- Completed 03-03 (memory API and extraction progress UI)
 
-Progress: [##########################] 67% (Phase 3)
+Progress: [########################################] 100% (Phase 3)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 8
-- Average duration: 7.0 min
-- Total execution time: 0.93 hours
+- Total plans completed: 9
+- Average duration: 6.8 min
+- Total execution time: 1.02 hours
 
 **By Phase:**
 
@@ -46,11 +46,11 @@ Progress: [##########################] 67% (Phase 3)
 |-------|-------|-------|----------|
 | 01 | 3/3 | 28 min | 9.3 min |
 | 02 | 3/3 | 17 min | 5.7 min |
-| 03 | 2/3 | 12 min | 6 min |
+| 03 | 3/3 | 17 min | 5.7 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 5 min, 5 min, 7 min, 6 min, 6 min
+- Last 5 plans: 5 min, 7 min, 6 min, 6 min, 5 min
 - Trend: stable
 
 *Updated after each plan completion*
@@ -62,6 +62,8 @@ Progress: [##########################] 67% (Phase 3)
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- Memory list endpoint uses explicit column select + ExtractionRun join for agent_type (avoids N+1)
+- SSE close moved from scan_complete to extraction_completed (extraction is final pipeline phase)
 - Extraction auto-triggers within run_scan after COMPLETED/PARTIAL status (not a separate API trigger)
 - Content hash includes memory_type to prevent cross-type dedup collisions
 - High confidence downgraded to medium when evidence_spans < 2 (deterministic D-06 rule)
@@ -104,6 +106,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-17T00:09:00.000Z
-Stopped at: Completed 03-02-PLAN.md
-Resume file: .planning/phases/03-extraction-pipeline/03-03-PLAN.md
+Last session: 2026-05-17T00:33:56.000Z
+Stopped at: Completed 03-03-PLAN.md (Phase 3 complete)
+Resume file: None

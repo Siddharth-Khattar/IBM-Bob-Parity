@@ -24,11 +24,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Extraction Pipeline
 
-- [ ] **EXTR-01**: Multi-agent extraction pipeline produces typed memory records (Decision, Rejected Approach, Pattern, Anti-Pattern, Bug Lesson, Review Rule, Architecture Constraint, Pipeline Lesson, Ownership Note, Convention, Risk)
-- [ ] **EXTR-02**: Every extracted memory has source-backed evidence with artifact references, evidence spans, and confidence scoring (Low/Medium/High)
-- [ ] **EXTR-03**: High confidence requires explicit evidence or corroboration; missing/synthetic primary sources block High confidence
-- [ ] **EXTR-04**: Extracted memories become active by default after passing source health checks and schema validation (no manual review queue), while remaining visually distinct by confidence level
-- [ ] **EXTR-05**: User can inspect which extraction agent produced each memory and from which source artifacts
+- [x] **EXTR-01**: Multi-agent extraction pipeline produces typed memory records (Decision, Rejected Approach, Pattern, Anti-Pattern, Bug Lesson, Review Rule, Architecture Constraint, Pipeline Lesson, Ownership Note, Convention, Risk)
+- [x] **EXTR-02**: Every extracted memory has source-backed evidence with artifact references, evidence spans, and confidence scoring (Low/Medium/High)
+- [x] **EXTR-03**: High confidence requires explicit evidence or corroboration; missing/synthetic primary sources block High confidence
+- [x] **EXTR-04**: Extracted memories become active by default after passing source health checks and schema validation (no manual review queue), while remaining visually distinct by confidence level
+- [x] **EXTR-05**: User can inspect which extraction agent produced each memory and from which source artifacts
 
 ### Memory Management
 
@@ -122,11 +122,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SCAN-02 | Phase 2 | Pending |
 | SCAN-03 | Phase 6 | Pending |
 | SCAN-04 | Phase 6 | Pending |
-| EXTR-01 | Phase 3 | Pending |
-| EXTR-02 | Phase 3 | Pending |
-| EXTR-03 | Phase 3 | Pending |
-| EXTR-04 | Phase 3 | Pending |
-| EXTR-05 | Phase 3 | Pending |
+| EXTR-01 | Phase 3 | Complete |
+| EXTR-02 | Phase 3 | Complete |
+| EXTR-03 | Phase 3 | Complete |
+| EXTR-04 | Phase 3 | Complete |
+| EXTR-05 | Phase 3 | Complete |
 | MEM-01 | Phase 4 | Pending |
 | MEM-02 | Phase 4 | Pending |
 | MEM-03 | Phase 4 | Pending |

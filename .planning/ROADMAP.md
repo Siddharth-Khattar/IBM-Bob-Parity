@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Authorization** - Durable data model, OAuth VCS connections, repository authorization, and source artifact persistence
 - [x] **Phase 2: Ingestion & Event Streaming** - Bounded scan execution, provider-neutral artifact fetching, SSE event pipeline with reconnection
-- [ ] **Phase 3: Extraction Pipeline** - Multi-agent memory extraction with typed outputs, evidence spans, confidence scoring, and agent traceability
+- [x] **Phase 3: Extraction Pipeline** - Multi-agent memory extraction with typed outputs, evidence spans, confidence scoring, and agent traceability
 - [ ] **Phase 4: Memory Reconciliation & Curation** - Deduplication, inline curation actions, bulk operations, and full-text search
 - [ ] **Phase 5: Dashboard & Orchestration View** - Multi-tab product dashboard, live agent DAG visualization, and memory browser
 - [ ] **Phase 6: Architecture Diagrams & Incremental Scanning** - Auto-generated Mermaid diagrams, multiple views, and incremental scan cursors
@@ -107,7 +107,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 03-03-PLAN.md — Memory API endpoints with provenance, frontend extraction progress display, confidence-differentiated UI (EXTR-04, EXTR-05)
+- [x] 03-03-PLAN.md — Memory API endpoints with provenance, frontend extraction progress display, confidence-differentiated UI (EXTR-04, EXTR-05)
 
 ### Phase 4: Memory Reconciliation & Curation
 
