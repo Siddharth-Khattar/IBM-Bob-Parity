@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import Computed, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column
@@ -34,6 +34,8 @@ class MemoryStatus(StrEnum):
     CANDIDATE = "candidate"
     ACTIVE = "active"
     DISMISSED = "dismissed"
+    FLAGGED = "flagged"
+    CONFIRMED = "confirmed"
 
 
 class Memory(Base):
@@ -55,3 +57,18 @@ class Memory(Base):
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
     payload: Mapped[dict] = mapped_column(MutableDict.as_mutable(JSONB), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    # Phase 4 curation columns
+    superseded_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("memories.id"), nullable=True
+    )
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    evidence_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    search_vector: Mapped[str | None] = mapped_column(
+        Text,
+        Computed(
+            "COALESCE(title, '') || ' ' || COALESCE(summary, '') || ' '"
+            " || COALESCE(confidence_reasoning, '') || ' ' || COALESCE(evidence_text, '')"
+        ),
+        nullable=True,
+    )

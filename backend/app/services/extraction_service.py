@@ -19,6 +19,7 @@ from app.extraction.agents import ALL_AGENTS
 from app.extraction.dispatcher import dispatch_extraction
 from app.extraction.llm.factory import create_llm_provider
 from app.extraction.merger import merge_and_persist
+from app.extraction.reconciler import activate_survivors, reconcile_fuzzy_duplicates
 from app.logging import get_logger
 
 if TYPE_CHECKING:
@@ -181,13 +182,22 @@ async def run_extraction(
 
             await db.commit()
 
+            # Step 8.5: Reconcile fuzzy duplicates then activate survivors
+            reconciled_count = await reconcile_fuzzy_duplicates(scan_uuid, db)
+            activated_count = await activate_survivors(scan_uuid, db)
+            await db.commit()
+
             # Step 9: Emit extraction_completed
             await _emit_event(
                 db,
                 queue,
                 scan_uuid,
                 "extraction_completed",
-                {"total_memories": len(persisted)},
+                {
+                    "total_memories": len(persisted),
+                    "reconciled_count": reconciled_count,
+                    "activated_count": activated_count,
+                },
             )
             await db.commit()
 

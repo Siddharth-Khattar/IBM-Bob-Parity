@@ -19,6 +19,50 @@ export type ArtifactCountsRead = {
 };
 
 /**
+ * ConfirmAction
+ *
+ * Confirm a memory as verified and trustworthy.
+ */
+export type ConfirmAction = {
+    /**
+     * Action
+     */
+    action?: 'confirm';
+};
+
+/**
+ * DismissAction
+ *
+ * Mark a memory as dismissed (removed from active view).
+ */
+export type DismissAction = {
+    /**
+     * Action
+     */
+    action?: 'dismiss';
+};
+
+/**
+ * EditAction
+ *
+ * Edit the title and/or summary of a memory.
+ */
+export type EditAction = {
+    /**
+     * Action
+     */
+    action?: 'edit';
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Summary
+     */
+    summary?: string | null;
+};
+
+/**
  * EvidenceSpanRead
  *
  * A single evidence span linking a memory to its source artifact.
@@ -44,6 +88,18 @@ export type EvidenceSpanRead = {
      * Snippet
      */
     snippet: string;
+};
+
+/**
+ * FlagAction
+ *
+ * Flag a memory for review.
+ */
+export type FlagAction = {
+    /**
+     * Action
+     */
+    action?: 'flag';
 };
 
 /**
@@ -180,6 +236,22 @@ export type MemoryRead = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * MergeAction
+ *
+ * Merge this memory into a target memory (this one becomes dismissed).
+ */
+export type MergeAction = {
+    /**
+     * Action
+     */
+    action?: 'merge';
+    /**
+     * Target Id
+     */
+    target_id: string;
 };
 
 /**
@@ -371,6 +443,34 @@ export type ScanSnapshotRead = {
 };
 
 /**
+ * SupersedeAction
+ *
+ * Mark this memory as superseded by another (newer) memory.
+ */
+export type SupersedeAction = {
+    /**
+     * Action
+     */
+    action?: 'supersede';
+    /**
+     * Superseded By Id
+     */
+    superseded_by_id: string;
+};
+
+/**
+ * UnmergeAction
+ *
+ * Reverse a previous merge, restoring the memory to CANDIDATE.
+ */
+export type UnmergeAction = {
+    /**
+     * Action
+     */
+    action?: 'unmerge';
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -534,6 +634,53 @@ export type GetMemoryDetailResponses = {
 };
 
 export type GetMemoryDetailResponse = GetMemoryDetailResponses[keyof GetMemoryDetailResponses];
+
+export type ApplyMemoryActionData = {
+    /**
+     * Action
+     */
+    body: ({
+        action: 'dismiss';
+    } & DismissAction) | ({
+        action: 'flag';
+    } & FlagAction) | ({
+        action: 'confirm';
+    } & ConfirmAction) | ({
+        action: 'edit';
+    } & EditAction) | ({
+        action: 'supersede';
+    } & SupersedeAction) | ({
+        action: 'merge';
+    } & MergeAction) | ({
+        action: 'unmerge';
+    } & UnmergeAction);
+    path: {
+        /**
+         * Memory Id
+         */
+        memory_id: string;
+    };
+    query?: never;
+    url: '/api/v1/memories/{memory_id}/actions';
+};
+
+export type ApplyMemoryActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApplyMemoryActionError = ApplyMemoryActionErrors[keyof ApplyMemoryActionErrors];
+
+export type ApplyMemoryActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: MemoryRead;
+};
+
+export type ApplyMemoryActionResponse = ApplyMemoryActionResponses[keyof ApplyMemoryActionResponses];
 
 export type ListSessionRepositoriesData = {
     body?: never;

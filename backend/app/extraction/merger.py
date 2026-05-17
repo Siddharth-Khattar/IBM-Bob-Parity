@@ -108,15 +108,23 @@ async def merge_and_persist(
                 continue
             seen_hashes.add(content_hash)
 
-            # Source health validation
+            # Source health validation (used for logging only; activation deferred to reconciler)
             referenced_artifact_ids = [span.artifact_id for span in extracted.evidence_spans]
             health_ok = validate_source_health(referenced_artifact_ids, artifact_map)
+            if not health_ok:
+                logger.debug(
+                    "Memory '%s' has no healthy source artifacts; will remain CANDIDATE",
+                    extracted.title,
+                )
 
             # Confidence enforcement
             confidence = enforce_confidence_rules(extracted)
 
-            # Activation gate
-            status = MemoryStatus.ACTIVE if health_ok else MemoryStatus.CANDIDATE
+            # All memories start as CANDIDATE; reconciler promotes survivors to ACTIVE
+            status = MemoryStatus.CANDIDATE
+
+            # Concatenate evidence snippets into searchable text column
+            evidence_text = " ".join(span.snippet for span in extracted.evidence_spans if span.snippet)
 
             # Build payload JSONB with evidence and rationale
             payload = {
@@ -137,6 +145,7 @@ async def merge_and_persist(
                 confidence_reasoning=extracted.confidence_reasoning,
                 content_hash=content_hash,
                 payload=payload,
+                evidence_text=evidence_text or None,
             )
             db.add(memory)
             persisted.append(memory)

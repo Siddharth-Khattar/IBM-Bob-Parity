@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class EvidenceSpanRead(BaseModel):
@@ -56,3 +57,60 @@ class MemoryDetailRead(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Curation Action DTOs (discriminated union via "action" field)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class DismissAction(BaseModel):
+    """Mark a memory as dismissed (removed from active view)."""
+
+    action: Literal["dismiss"] = "dismiss"
+
+
+class FlagAction(BaseModel):
+    """Flag a memory for review."""
+
+    action: Literal["flag"] = "flag"
+
+
+class ConfirmAction(BaseModel):
+    """Confirm a memory as verified and trustworthy."""
+
+    action: Literal["confirm"] = "confirm"
+
+
+class EditAction(BaseModel):
+    """Edit the title and/or summary of a memory."""
+
+    action: Literal["edit"] = "edit"
+    title: str | None = None
+    summary: str | None = None
+
+
+class SupersedeAction(BaseModel):
+    """Mark this memory as superseded by another (newer) memory."""
+
+    action: Literal["supersede"] = "supersede"
+    superseded_by_id: uuid.UUID
+
+
+class MergeAction(BaseModel):
+    """Merge this memory into a target memory (this one becomes dismissed)."""
+
+    action: Literal["merge"] = "merge"
+    target_id: uuid.UUID
+
+
+class UnmergeAction(BaseModel):
+    """Reverse a previous merge, restoring the memory to CANDIDATE."""
+
+    action: Literal["unmerge"] = "unmerge"
+
+
+MemoryAction = Annotated[
+    DismissAction | FlagAction | ConfirmAction | EditAction | SupersedeAction | MergeAction | UnmergeAction,
+    Field(discriminator="action"),
+]

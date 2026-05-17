@@ -19,6 +19,70 @@ export const ArtifactCountsReadSchema = {
     title: 'ArtifactCountsRead'
 } as const;
 
+export const ConfirmActionSchema = {
+    properties: {
+        action: {
+            type: 'string',
+            const: 'confirm',
+            title: 'Action',
+            default: 'confirm'
+        }
+    },
+    type: 'object',
+    title: 'ConfirmAction',
+    description: 'Confirm a memory as verified and trustworthy.'
+} as const;
+
+export const DismissActionSchema = {
+    properties: {
+        action: {
+            type: 'string',
+            const: 'dismiss',
+            title: 'Action',
+            default: 'dismiss'
+        }
+    },
+    type: 'object',
+    title: 'DismissAction',
+    description: 'Mark a memory as dismissed (removed from active view).'
+} as const;
+
+export const EditActionSchema = {
+    properties: {
+        action: {
+            type: 'string',
+            const: 'edit',
+            title: 'Action',
+            default: 'edit'
+        },
+        title: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Title'
+        },
+        summary: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Summary'
+        }
+    },
+    type: 'object',
+    title: 'EditAction',
+    description: 'Edit the title and/or summary of a memory.'
+} as const;
+
 export const EvidenceSpanReadSchema = {
     properties: {
         artifact_id: {
@@ -52,6 +116,20 @@ export const EvidenceSpanReadSchema = {
     ],
     title: 'EvidenceSpanRead',
     description: 'A single evidence span linking a memory to its source artifact.'
+} as const;
+
+export const FlagActionSchema = {
+    properties: {
+        action: {
+            type: 'string',
+            const: 'flag',
+            title: 'Action',
+            default: 'flag'
+        }
+    },
+    type: 'object',
+    title: 'FlagAction',
+    description: 'Flag a memory for review.'
 } as const;
 
 export const HTTPValidationErrorSchema = {
@@ -252,6 +330,28 @@ export const MemoryReadSchema = {
     ],
     title: 'MemoryRead',
     description: 'Summary DTO for the memory list endpoint.'
+} as const;
+
+export const MergeActionSchema = {
+    properties: {
+        action: {
+            type: 'string',
+            const: 'merge',
+            title: 'Action',
+            default: 'merge'
+        },
+        target_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Target Id'
+        }
+    },
+    type: 'object',
+    required: [
+        'target_id'
+    ],
+    title: 'MergeAction',
+    description: 'Merge this memory into a target memory (this one becomes dismissed).'
 } as const;
 
 export const ProbeRequestSchema = {
@@ -549,6 +649,42 @@ export const ScanSnapshotReadSchema = {
     ],
     title: 'ScanSnapshotRead',
     description: 'Current scan state for the reconnect snapshot endpoint (GET /scans/{id}).'
+} as const;
+
+export const SupersedeActionSchema = {
+    properties: {
+        action: {
+            type: 'string',
+            const: 'supersede',
+            title: 'Action',
+            default: 'supersede'
+        },
+        superseded_by_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Superseded By Id'
+        }
+    },
+    type: 'object',
+    required: [
+        'superseded_by_id'
+    ],
+    title: 'SupersedeAction',
+    description: 'Mark this memory as superseded by another (newer) memory.'
+} as const;
+
+export const UnmergeActionSchema = {
+    properties: {
+        action: {
+            type: 'string',
+            const: 'unmerge',
+            title: 'Action',
+            default: 'unmerge'
+        }
+    },
+    type: 'object',
+    title: 'UnmergeAction',
+    description: 'Reverse a previous merge, restoring the memory to CANDIDATE.'
 } as const;
 
 export const ValidationErrorSchema = {

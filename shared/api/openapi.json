@@ -275,6 +275,111 @@
         }
       }
     },
+    "/api/v1/memories/{memory_id}/actions": {
+      "post": {
+        "tags": [
+          "memories"
+        ],
+        "summary": "Apply Memory Action",
+        "description": "Apply a curation action to a memory. Returns 409 on invalid state transition.",
+        "operationId": "applyMemoryAction",
+        "parameters": [
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Memory Id"
+            }
+          },
+          {
+            "name": "parity_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parity Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DismissAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FlagAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ConfirmAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EditAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SupersedeAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MergeAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UnmergeAction"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "action",
+                  "mapping": {
+                    "dismiss": "#/components/schemas/DismissAction",
+                    "flag": "#/components/schemas/FlagAction",
+                    "confirm": "#/components/schemas/ConfirmAction",
+                    "edit": "#/components/schemas/EditAction",
+                    "supersede": "#/components/schemas/SupersedeAction",
+                    "merge": "#/components/schemas/MergeAction",
+                    "unmerge": "#/components/schemas/UnmergeAction"
+                  }
+                },
+                "title": "Action"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/repos/": {
       "get": {
         "tags": [
@@ -765,6 +870,67 @@
         ],
         "title": "ArtifactCountsRead"
       },
+      "ConfirmAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "confirm",
+            "title": "Action",
+            "default": "confirm"
+          }
+        },
+        "type": "object",
+        "title": "ConfirmAction",
+        "description": "Confirm a memory as verified and trustworthy."
+      },
+      "DismissAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "dismiss",
+            "title": "Action",
+            "default": "dismiss"
+          }
+        },
+        "type": "object",
+        "title": "DismissAction",
+        "description": "Mark a memory as dismissed (removed from active view)."
+      },
+      "EditAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "edit",
+            "title": "Action",
+            "default": "edit"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "title": "EditAction",
+        "description": "Edit the title and/or summary of a memory."
+      },
       "EvidenceSpanRead": {
         "properties": {
           "artifact_id": {
@@ -798,6 +964,19 @@
         ],
         "title": "EvidenceSpanRead",
         "description": "A single evidence span linking a memory to its source artifact."
+      },
+      "FlagAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "flag",
+            "title": "Action",
+            "default": "flag"
+          }
+        },
+        "type": "object",
+        "title": "FlagAction",
+        "description": "Flag a memory for review."
       },
       "HTTPValidationError": {
         "properties": {
@@ -994,6 +1173,27 @@
         ],
         "title": "MemoryRead",
         "description": "Summary DTO for the memory list endpoint."
+      },
+      "MergeAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "merge",
+            "title": "Action",
+            "default": "merge"
+          },
+          "target_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_id"
+        ],
+        "title": "MergeAction",
+        "description": "Merge this memory into a target memory (this one becomes dismissed)."
       },
       "ProbeRequest": {
         "properties": {
@@ -1285,6 +1485,40 @@
         ],
         "title": "ScanSnapshotRead",
         "description": "Current scan state for the reconnect snapshot endpoint (GET /scans/{id})."
+      },
+      "SupersedeAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "supersede",
+            "title": "Action",
+            "default": "supersede"
+          },
+          "superseded_by_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Superseded By Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "superseded_by_id"
+        ],
+        "title": "SupersedeAction",
+        "description": "Mark this memory as superseded by another (newer) memory."
+      },
+      "UnmergeAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "unmerge",
+            "title": "Action",
+            "default": "unmerge"
+          }
+        },
+        "type": "object",
+        "title": "UnmergeAction",
+        "description": "Reverse a previous merge, restoring the memory to CANDIDATE."
       },
       "ValidationError": {
         "properties": {

@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
+import type { ApplyMemoryActionData, ApplyMemoryActionErrors, ApplyMemoryActionResponses, CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -53,6 +53,20 @@ export const listMemories = <ThrowOnError extends boolean = false>(options: Opti
  * Return full memory detail including evidence spans and provenance.
  */
 export const getMemoryDetail = <ThrowOnError extends boolean = false>(options: Options<GetMemoryDetailData, ThrowOnError>) => (options.client ?? client).get<GetMemoryDetailResponses, GetMemoryDetailErrors, ThrowOnError>({ url: '/api/v1/memories/{memory_id}', ...options });
+
+/**
+ * Apply Memory Action
+ *
+ * Apply a curation action to a memory. Returns 409 on invalid state transition.
+ */
+export const applyMemoryAction = <ThrowOnError extends boolean = false>(options: Options<ApplyMemoryActionData, ThrowOnError>) => (options.client ?? client).post<ApplyMemoryActionResponses, ApplyMemoryActionErrors, ThrowOnError>({
+    url: '/api/v1/memories/{memory_id}/actions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * List Session Repositories Endpoint

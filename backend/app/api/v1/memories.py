@@ -1,5 +1,5 @@
-# ABOUTME: REST endpoints for memory retrieval with provenance and session-scoped access.
-# ABOUTME: GET /memories (list by scan_id) and GET /memories/{id} (detail with evidence spans).
+# ABOUTME: REST endpoints for memory retrieval and curation with provenance and session-scoped access.
+# ABOUTME: GET /memories (list), GET /memories/{id} (detail), POST /memories/{id}/actions (curation).
 
 from __future__ import annotations
 
@@ -15,7 +15,8 @@ from app.db.models.extraction_run import ExtractionRun
 from app.db.models.memory import Memory
 from app.db.models.repository import Repository
 from app.db.models.scan import Scan
-from app.schemas.memory import EvidenceSpanRead, MemoryDetailRead, MemoryRead
+from app.schemas.memory import EvidenceSpanRead, MemoryAction, MemoryDetailRead, MemoryRead
+from app.services.memory_curation import InvalidTransitionError, apply_action, get_memory_for_session
 
 router = APIRouter(prefix="/memories", tags=["memories"])
 
@@ -163,4 +164,45 @@ async def get_memory_detail(
         scan_id=memory.scan_id,
         repository_id=memory.repository_id,
         created_at=memory.created_at,
+    )
+
+
+@router.post(
+    "/{memory_id}/actions",
+    response_model=MemoryRead,
+    operation_id="applyMemoryAction",
+    status_code=200,
+)
+async def apply_memory_action(
+    memory_id: uuid.UUID,
+    action: MemoryAction,
+    db: DbSession,
+    browser_session: BrowserSessionDep,
+) -> MemoryRead:
+    """Apply a curation action to a memory. Returns 409 on invalid state transition."""
+    memory = await get_memory_for_session(memory_id, browser_session.id, db)
+    if memory is None:
+        raise HTTPException(status_code=404, detail="Memory not found.")
+
+    try:
+        updated = await apply_action(memory, action, db)
+    except InvalidTransitionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    await db.commit()
+
+    # Fetch agent_type for the response DTO
+    run_result = await db.execute(select(ExtractionRun.agent_type).where(ExtractionRun.id == updated.extraction_run_id))
+    agent_type = run_result.scalar_one_or_none() or ""
+
+    return MemoryRead(
+        id=updated.id,
+        memory_type=updated.memory_type,
+        subtype=updated.subtype,
+        title=updated.title,
+        summary=updated.summary,
+        status=updated.status,
+        confidence_level=updated.confidence_level,
+        agent_type=agent_type,
+        created_at=updated.created_at,
     )
