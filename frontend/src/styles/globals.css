@@ -538,3 +538,37 @@
     @apply inline-flex items-center gap-1.5 rounded-sm border border-brand-soft-border bg-brand-soft px-3 py-1.5 font-utility text-[12px] font-medium uppercase tracking-[0.08em] text-brand;
   }
 }
+
+/* Orchestration DAG animations */
+@keyframes agent-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.animate-agent-pulse {
+  animation: agent-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes dashdraw {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+.animated-dash path {
+  animation: dashdraw 2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-agent-pulse {
+    animation: none;
+  }
+  .animated-dash path {
+    animation: none;
+  }
+}
