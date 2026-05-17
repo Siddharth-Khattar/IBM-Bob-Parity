@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Ingestion & Event Streaming** - Bounded scan execution, provider-neutral artifact fetching, SSE event pipeline with reconnection
 - [x] **Phase 3: Extraction Pipeline** - Multi-agent memory extraction with typed outputs, evidence spans, confidence scoring, and agent traceability
 - [x] **Phase 4: Memory Reconciliation & Curation** - Deduplication, inline curation actions, bulk operations, and full-text search
-- [ ] **Phase 5: Dashboard & Orchestration View** - Multi-tab product dashboard, live agent DAG visualization, and memory browser
+- [x] **Phase 5: Dashboard & Orchestration View** - Multi-tab product dashboard, live agent DAG visualization, and memory browser
 - [ ] **Phase 6: Architecture Diagrams & Incremental Scanning** - Auto-generated Mermaid diagrams, multiple views, and incremental scan cursors
 
 ## Phase Details
@@ -159,16 +159,16 @@ Plans:
 
 **Wave 1**
 
-- [ ] 05-01-PLAN.md — Backend overview endpoint, frontend routing, sidebar nav, Overview page with stat cards and source health (DASH-01)
+- [x] 05-01-PLAN.md — Backend overview endpoint, frontend routing, sidebar nav, Overview page with stat cards and source health (DASH-01)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 05-02-PLAN.md — React Flow orchestration DAG panel with live SSE state, animated edges, agent detail sidebar (OBS-02, OBS-03)
-- [ ] 05-03-PLAN.md — Memory Browser page with cursor-paginated endpoint, filter bar, chips, infinite scroll (DASH-02)
+- [x] 05-02-PLAN.md — React Flow orchestration DAG panel with live SSE state, animated edges, agent detail sidebar (OBS-02, OBS-03)
+- [x] 05-03-PLAN.md — Memory Browser page with cursor-paginated endpoint, filter bar, chips, infinite scroll (DASH-02)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 05-04-PLAN.md — Decision Timeline page with expandable entries, date markers, rejected approach variant, post-scan CTA update (DASH-03)
+- [x] 05-04-PLAN.md — Decision Timeline page with expandable entries, date markers, rejected approach variant, post-scan CTA update (DASH-03)
 
 ### Phase 6: Architecture Diagrams & Incremental Scanning
 
@@ -203,5 +203,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. Ingestion & Event Streaming | 3/3 | Complete | 2026-05-16 |
 | 3. Extraction Pipeline | 3/3 | Complete | 2026-05-17 |
 | 4. Memory Reconciliation & Curation | 3/3 | Complete | 2026-05-17 |
-| 5. Dashboard & Orchestration View | 0/4 | Not started | - |
+| 5. Dashboard & Orchestration View | 4/4 | Complete | 2026-05-17 |
 | 6. Architecture Diagrams & Incremental Scanning | 0/3 | Not started | - |
