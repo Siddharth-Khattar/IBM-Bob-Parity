@@ -164,3 +164,31 @@ async def get_memory_for_session(
         )
     )
     return result.scalar_one_or_none()
+
+
+async def bulk_apply_actions(
+    memory_ids: list[uuid.UUID],
+    action: MemoryAction,
+    session_id: uuid.UUID,
+    db: AsyncSession,
+) -> list[tuple[uuid.UUID, Memory | None, str | None]]:
+    """Apply a curation action to multiple memories, collecting per-item outcomes.
+
+    Returns a list of (memory_id, updated_memory_or_none, error_message_or_none).
+    The caller is responsible for committing the session after this function returns.
+    """
+    results: list[tuple[uuid.UUID, Memory | None, str | None]] = []
+
+    for mid in memory_ids:
+        memory = await get_memory_for_session(mid, session_id, db)
+        if memory is None:
+            results.append((mid, None, "Memory not found or access denied."))
+            continue
+
+        try:
+            updated = await apply_action(memory, action, db)
+            results.append((mid, updated, None))
+        except InvalidTransitionError as exc:
+            results.append((mid, None, str(exc)))
+
+    return results

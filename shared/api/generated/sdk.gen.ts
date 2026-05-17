@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ApplyMemoryActionData, ApplyMemoryActionErrors, ApplyMemoryActionResponses, CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
+import type { ApplyMemoryActionData, ApplyMemoryActionErrors, ApplyMemoryActionResponses, BulkApplyMemoryActionsData, BulkApplyMemoryActionsErrors, BulkApplyMemoryActionsResponses, CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -43,9 +43,23 @@ export const oauthCallback = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * List Memories
  *
- * List memories for a scan, joined with ExtractionRun to expose agent_type.
+ * List memories for a scan with optional filtering, search, and pagination.
  */
 export const listMemories = <ThrowOnError extends boolean = false>(options: Options<ListMemoriesData, ThrowOnError>) => (options.client ?? client).get<ListMemoriesResponses, ListMemoriesErrors, ThrowOnError>({ url: '/api/v1/memories', ...options });
+
+/**
+ * Bulk Apply Memory Actions
+ *
+ * Apply a curation action to multiple memories. Returns partial-success semantics (always 200).
+ */
+export const bulkApplyMemoryActions = <ThrowOnError extends boolean = false>(options: Options<BulkApplyMemoryActionsData, ThrowOnError>) => (options.client ?? client).post<BulkApplyMemoryActionsResponses, BulkApplyMemoryActionsErrors, ThrowOnError>({
+    url: '/api/v1/memories/bulk-actions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Get Memory Detail

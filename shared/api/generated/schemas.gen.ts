@@ -19,6 +19,141 @@ export const ArtifactCountsReadSchema = {
     title: 'ArtifactCountsRead'
 } as const;
 
+export const BulkActionRequestSchema = {
+    properties: {
+        memory_ids: {
+            items: {
+                type: 'string',
+                format: 'uuid'
+            },
+            type: 'array',
+            maxItems: 100,
+            minItems: 1,
+            title: 'Memory Ids'
+        },
+        action: {
+            oneOf: [
+                {
+                    $ref: '#/components/schemas/DismissAction'
+                },
+                {
+                    $ref: '#/components/schemas/FlagAction'
+                },
+                {
+                    $ref: '#/components/schemas/ConfirmAction'
+                },
+                {
+                    $ref: '#/components/schemas/EditAction'
+                },
+                {
+                    $ref: '#/components/schemas/SupersedeAction'
+                },
+                {
+                    $ref: '#/components/schemas/MergeAction'
+                },
+                {
+                    $ref: '#/components/schemas/UnmergeAction'
+                }
+            ],
+            title: 'Action',
+            discriminator: {
+                propertyName: 'action',
+                mapping: {
+                    confirm: '#/components/schemas/ConfirmAction',
+                    dismiss: '#/components/schemas/DismissAction',
+                    edit: '#/components/schemas/EditAction',
+                    flag: '#/components/schemas/FlagAction',
+                    merge: '#/components/schemas/MergeAction',
+                    supersede: '#/components/schemas/SupersedeAction',
+                    unmerge: '#/components/schemas/UnmergeAction'
+                }
+            }
+        }
+    },
+    type: 'object',
+    required: [
+        'memory_ids',
+        'action'
+    ],
+    title: 'BulkActionRequest',
+    description: 'Request body for applying a curation action to multiple memories at once.'
+} as const;
+
+export const BulkActionResponseSchema = {
+    properties: {
+        total: {
+            type: 'integer',
+            title: 'Total'
+        },
+        succeeded: {
+            type: 'integer',
+            title: 'Succeeded'
+        },
+        failed: {
+            type: 'integer',
+            title: 'Failed'
+        },
+        results: {
+            items: {
+                $ref: '#/components/schemas/BulkActionResult'
+            },
+            type: 'array',
+            title: 'Results'
+        }
+    },
+    type: 'object',
+    required: [
+        'total',
+        'succeeded',
+        'failed',
+        'results'
+    ],
+    title: 'BulkActionResponse',
+    description: 'Response for bulk actions with partial-success semantics.'
+} as const;
+
+export const BulkActionResultSchema = {
+    properties: {
+        memory_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Memory Id'
+        },
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        error: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Error'
+        },
+        memory: {
+            anyOf: [
+                {
+                    $ref: '#/components/schemas/MemoryRead'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        }
+    },
+    type: 'object',
+    required: [
+        'memory_id',
+        'success'
+    ],
+    title: 'BulkActionResult',
+    description: 'Per-item result within a bulk action response.'
+} as const;
+
 export const ConfirmActionSchema = {
     properties: {
         action: {

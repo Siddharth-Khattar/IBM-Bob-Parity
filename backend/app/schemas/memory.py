@@ -114,3 +114,33 @@ MemoryAction = Annotated[
     DismissAction | FlagAction | ConfirmAction | EditAction | SupersedeAction | MergeAction | UnmergeAction,
     Field(discriminator="action"),
 ]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Bulk Action DTOs
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class BulkActionRequest(BaseModel):
+    """Request body for applying a curation action to multiple memories at once."""
+
+    memory_ids: list[uuid.UUID] = Field(min_length=1, max_length=100)
+    action: MemoryAction
+
+
+class BulkActionResult(BaseModel):
+    """Per-item result within a bulk action response."""
+
+    memory_id: uuid.UUID
+    success: bool
+    error: str | None = None
+    memory: MemoryRead | None = None
+
+
+class BulkActionResponse(BaseModel):
+    """Response for bulk actions with partial-success semantics."""
+
+    total: int
+    succeeded: int
+    failed: int
+    results: list[BulkActionResult]

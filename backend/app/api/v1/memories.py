@@ -1,5 +1,5 @@
 # ABOUTME: REST endpoints for memory retrieval and curation with provenance and session-scoped access.
-# ABOUTME: GET /memories (list), GET /memories/{id} (detail), POST /memories/{id}/actions (curation).
+# ABOUTME: GET /memories (list), POST /memories/bulk-actions, GET /memories/{id}, POST /memories/{id}/actions.
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import BrowserSessionDep, DbSession
@@ -15,8 +15,21 @@ from app.db.models.extraction_run import ExtractionRun
 from app.db.models.memory import Memory
 from app.db.models.repository import Repository
 from app.db.models.scan import Scan
-from app.schemas.memory import EvidenceSpanRead, MemoryAction, MemoryDetailRead, MemoryRead
-from app.services.memory_curation import InvalidTransitionError, apply_action, get_memory_for_session
+from app.schemas.memory import (
+    BulkActionRequest,
+    BulkActionResponse,
+    BulkActionResult,
+    EvidenceSpanRead,
+    MemoryAction,
+    MemoryDetailRead,
+    MemoryRead,
+)
+from app.services.memory_curation import (
+    InvalidTransitionError,
+    apply_action,
+    bulk_apply_actions,
+    get_memory_for_session,
+)
 
 router = APIRouter(prefix="/memories", tags=["memories"])
 
@@ -56,8 +69,12 @@ async def list_memories(
     scan_id: Annotated[uuid.UUID, Query(description="Filter memories by scan ID")],
     confidence_level: Annotated[str | None, Query(description="Filter by confidence level (high, medium, low)")] = None,
     memory_type: Annotated[str | None, Query(description="Filter by memory type")] = None,
+    status: Annotated[str | None, Query(description="Filter by memory status")] = None,
+    search: Annotated[str | None, Query(description="Full-text search across title, summary, and reasoning")] = None,
+    limit: Annotated[int, Query(ge=1, le=200, description="Max results to return")] = 50,
+    offset: Annotated[int, Query(ge=0, description="Number of results to skip")] = 0,
 ) -> list[MemoryRead]:
-    """List memories for a scan, joined with ExtractionRun to expose agent_type."""
+    """List memories for a scan with optional filtering, search, and pagination."""
     await _assert_scan_ownership(db, scan_id, browser_session.id)
 
     stmt = (
@@ -74,13 +91,49 @@ async def list_memories(
         )
         .join(ExtractionRun, Memory.extraction_run_id == ExtractionRun.id)
         .where(Memory.scan_id == scan_id)
-        .order_by(Memory.created_at.desc())
     )
 
+    # Apply filters first
     if confidence_level is not None:
         stmt = stmt.where(Memory.confidence_level == confidence_level)
     if memory_type is not None:
         stmt = stmt.where(Memory.memory_type == memory_type)
+    if status is not None:
+        stmt = stmt.where(Memory.status == status)
+
+    # Apply search with dialect branching
+    if search is not None and search.strip():
+        query_term = search.strip()
+        dialect_name = db.bind.dialect.name if db.bind else ""
+
+        if dialect_name == "postgresql":
+            # pg_trgm similarity with confidence-weighted ranking
+            # Confidence weight multipliers: high=1.5, medium=1.0, low=0.7
+            stmt = stmt.where(text("similarity(memories.search_vector, :q) > 0.3").bindparams(q=query_term))
+            stmt = stmt.order_by(
+                text(
+                    "similarity(memories.search_vector, :q) * "
+                    "CASE memories.confidence_level "
+                    "  WHEN 'high' THEN 1.5 "
+                    "  WHEN 'medium' THEN 1.0 "
+                    "  ELSE 0.7 "
+                    "END DESC"
+                ).bindparams(q=query_term)
+            )
+        else:
+            # SQLite fallback: LIKE on title/summary/confidence_reasoning
+            like_term = f"%{query_term}%"
+            stmt = stmt.where(
+                Memory.title.ilike(like_term)
+                | Memory.summary.ilike(like_term)
+                | Memory.confidence_reasoning.ilike(like_term)
+            )
+            stmt = stmt.order_by(Memory.created_at.desc())
+    else:
+        stmt = stmt.order_by(Memory.created_at.desc())
+
+    # Pagination
+    stmt = stmt.limit(limit).offset(offset)
 
     result = await db.execute(stmt)
     rows = result.all()
@@ -99,6 +152,58 @@ async def list_memories(
         )
         for row in rows
     ]
+
+
+@router.post(
+    "/bulk-actions",
+    response_model=BulkActionResponse,
+    operation_id="bulkApplyMemoryActions",
+    status_code=200,
+)
+async def bulk_apply_memory_actions(
+    body: BulkActionRequest,
+    db: DbSession,
+    browser_session: BrowserSessionDep,
+) -> BulkActionResponse:
+    """Apply a curation action to multiple memories. Returns partial-success semantics (always 200)."""
+    outcomes = await bulk_apply_actions(body.memory_ids, body.action, browser_session.id, db)
+    await db.commit()
+
+    # Build per-item results with agent_type lookups for successful items
+    results: list[BulkActionResult] = []
+    for mid, memory, error in outcomes:
+        if memory is not None:
+            run_result = await db.execute(
+                select(ExtractionRun.agent_type).where(ExtractionRun.id == memory.extraction_run_id)
+            )
+            agent_type = run_result.scalar_one_or_none() or ""
+            results.append(
+                BulkActionResult(
+                    memory_id=mid,
+                    success=True,
+                    memory=MemoryRead(
+                        id=memory.id,
+                        memory_type=memory.memory_type,
+                        subtype=memory.subtype,
+                        title=memory.title,
+                        summary=memory.summary,
+                        status=memory.status,
+                        confidence_level=memory.confidence_level,
+                        agent_type=agent_type,
+                        created_at=memory.created_at,
+                    ),
+                )
+            )
+        else:
+            results.append(BulkActionResult(memory_id=mid, success=False, error=error))
+
+    succeeded = sum(1 for r in results if r.success)
+    return BulkActionResponse(
+        total=len(results),
+        succeeded=succeeded,
+        failed=len(results) - succeeded,
+        results=results,
+    )
 
 
 @router.get(

@@ -19,6 +19,81 @@ export type ArtifactCountsRead = {
 };
 
 /**
+ * BulkActionRequest
+ *
+ * Request body for applying a curation action to multiple memories at once.
+ */
+export type BulkActionRequest = {
+    /**
+     * Memory Ids
+     */
+    memory_ids: Array<string>;
+    /**
+     * Action
+     */
+    action: ({
+        action: 'dismiss';
+    } & DismissAction) | ({
+        action: 'flag';
+    } & FlagAction) | ({
+        action: 'confirm';
+    } & ConfirmAction) | ({
+        action: 'edit';
+    } & EditAction) | ({
+        action: 'supersede';
+    } & SupersedeAction) | ({
+        action: 'merge';
+    } & MergeAction) | ({
+        action: 'unmerge';
+    } & UnmergeAction);
+};
+
+/**
+ * BulkActionResponse
+ *
+ * Response for bulk actions with partial-success semantics.
+ */
+export type BulkActionResponse = {
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Succeeded
+     */
+    succeeded: number;
+    /**
+     * Failed
+     */
+    failed: number;
+    /**
+     * Results
+     */
+    results: Array<BulkActionResult>;
+};
+
+/**
+ * BulkActionResult
+ *
+ * Per-item result within a bulk action response.
+ */
+export type BulkActionResult = {
+    /**
+     * Memory Id
+     */
+    memory_id: string;
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * Error
+     */
+    error?: string | null;
+    memory?: MemoryRead | null;
+};
+
+/**
  * ConfirmAction
  *
  * Confirm a memory as verified and trustworthy.
@@ -581,6 +656,30 @@ export type ListMemoriesData = {
          * Filter by memory type
          */
         memory_type?: string | null;
+        /**
+         * Status
+         *
+         * Filter by memory status
+         */
+        status?: string | null;
+        /**
+         * Search
+         *
+         * Full-text search across title, summary, and reasoning
+         */
+        search?: string | null;
+        /**
+         * Limit
+         *
+         * Max results to return
+         */
+        limit?: number;
+        /**
+         * Offset
+         *
+         * Number of results to skip
+         */
+        offset?: number;
     };
     url: '/api/v1/memories';
 };
@@ -604,6 +703,31 @@ export type ListMemoriesResponses = {
 };
 
 export type ListMemoriesResponse = ListMemoriesResponses[keyof ListMemoriesResponses];
+
+export type BulkApplyMemoryActionsData = {
+    body: BulkActionRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/memories/bulk-actions';
+};
+
+export type BulkApplyMemoryActionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type BulkApplyMemoryActionsError = BulkApplyMemoryActionsErrors[keyof BulkApplyMemoryActionsErrors];
+
+export type BulkApplyMemoryActionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: BulkActionResponse;
+};
+
+export type BulkApplyMemoryActionsResponse = BulkApplyMemoryActionsResponses[keyof BulkApplyMemoryActionsResponses];
 
 export type GetMemoryDetailData = {
     body?: never;
