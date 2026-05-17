@@ -152,15 +152,23 @@ Plans:
   4. User can watch a live Agent Orchestration View showing a grouped agent-type DAG with lifecycle statuses, artifact counters, and heartbeat indicators
   5. Agent Orchestration View includes a detail sidebar showing inputs, progress percentage, outputs, and entities scanned for each selected agent
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 **UI hint**: yes
 
 Plans:
 
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
-- [ ] 05-03: TBD
-- [ ] 05-04: TBD
+**Wave 1**
+
+- [ ] 05-01-PLAN.md — Backend overview endpoint, frontend routing, sidebar nav, Overview page with stat cards and source health (DASH-01)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 05-02-PLAN.md — React Flow orchestration DAG panel with live SSE state, animated edges, agent detail sidebar (OBS-02, OBS-03)
+- [ ] 05-03-PLAN.md — Memory Browser page with cursor-paginated endpoint, filter bar, chips, infinite scroll (DASH-02)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 05-04-PLAN.md — Decision Timeline page with expandable entries, date markers, rejected approach variant, post-scan CTA update (DASH-03)
 
 ### Phase 6: Architecture Diagrams & Incremental Scanning
 
@@ -187,7 +195,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 ��� 4 → 5 → 6
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
