@@ -10,8 +10,8 @@ progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 9
-  completed_plans: 7
-  percent: 39
+  completed_plans: 8
+  percent: 44
 ---
 
 # Project State
@@ -26,19 +26,19 @@ See: .planning/PROJECT.md (updated 2026-05-16)
 ## Current Position
 
 Phase: 3 (Extraction Pipeline) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Executing Phase 3
-Last activity: 2026-05-17 -- Completed 03-01 (extraction pipeline foundation)
+Last activity: 2026-05-17 -- Completed 03-02 (extraction pipeline wiring)
 
-Progress: [#############] 33% (Phase 3)
+Progress: [##########################] 67% (Phase 3)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 7
-- Average duration: 7.3 min
-- Total execution time: 0.85 hours
+- Total plans completed: 8
+- Average duration: 7.0 min
+- Total execution time: 0.93 hours
 
 **By Phase:**
 
@@ -46,11 +46,11 @@ Progress: [#############] 33% (Phase 3)
 |-------|-------|-------|----------|
 | 01 | 3/3 | 28 min | 9.3 min |
 | 02 | 3/3 | 17 min | 5.7 min |
-| 03 | 1/3 | 6 min | 6 min |
+| 03 | 2/3 | 12 min | 6 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 7 min, 5 min, 5 min, 7 min, 6 min
+- Last 5 plans: 5 min, 5 min, 7 min, 6 min, 6 min
 - Trend: stable
 
 *Updated after each plan completion*
@@ -62,6 +62,9 @@ Progress: [#############] 33% (Phase 3)
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- Extraction auto-triggers within run_scan after COMPLETED/PARTIAL status (not a separate API trigger)
+- Content hash includes memory_type to prevent cross-type dedup collisions
+- High confidence downgraded to medium when evidence_spans < 2 (deterministic D-06 rule)
 - LLMProvider as Protocol (not ABC) for structural subtyping of provider adapters
 - ExtractionRefusalError separates safety refusals from transport errors in agent error handling
 - Database-first durability: all state persisted in PostgreSQL before rendered or trusted
@@ -101,6 +104,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-17T00:00:00.000Z
-Stopped at: Completed 03-01-PLAN.md
-Resume file: .planning/phases/03-extraction-pipeline/03-02-PLAN.md
+Last session: 2026-05-17T00:09:00.000Z
+Stopped at: Completed 03-02-PLAN.md
+Resume file: .planning/phases/03-extraction-pipeline/03-03-PLAN.md

@@ -103,7 +103,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md — All 6 specialist agents, fan-out dispatcher, merge/dedup/activation gate, extraction service with scan lifecycle integration and SSE events (EXTR-01, EXTR-02, EXTR-03, EXTR-04)
+- [x] 03-02-PLAN.md — All 6 specialist agents, fan-out dispatcher, merge/dedup/activation gate, extraction service with scan lifecycle integration and SSE events (EXTR-01, EXTR-02, EXTR-03, EXTR-04)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -185,7 +185,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation & Authorization | 3/3 | Complete | 2026-05-16 |
 | 2. Ingestion & Event Streaming | 3/3 | Complete | 2026-05-16 |
-| 3. Extraction Pipeline | 1/3 | In progress | - |
+| 3. Extraction Pipeline | 2/3 | In progress | - |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
 | 5. Dashboard & Orchestration View | 0/4 | Not started | - |
 | 6. Architecture Diagrams & Incremental Scanning | 0/3 | Not started | - |
