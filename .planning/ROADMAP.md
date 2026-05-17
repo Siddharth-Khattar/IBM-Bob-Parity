@@ -126,9 +126,17 @@ Plans:
 
 Plans:
 
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
-- [ ] 04-03: TBD
+**Wave 1**
+
+- [ ] 04-01-PLAN.md — Backend foundation: migration, action endpoint, state machine, reconciliation service (MEM-01, MEM-02, MEM-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04-02-PLAN.md — Bulk operations endpoint, full-text search with pg_trgm ranking, status filter (MEM-04, MEM-05)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04-03-PLAN.md — Frontend curation page with card list, inline actions, bulk toolbar, search bar, merge preview (MEM-01, MEM-03, MEM-04, MEM-05)
 
 ### Phase 5: Dashboard & Orchestration View
 
@@ -179,13 +187,13 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+Phases execute in numeric order: 1 → 2 → 3 ��� 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Authorization | 3/3 | Complete | 2026-05-16 |
 | 2. Ingestion & Event Streaming | 3/3 | Complete | 2026-05-16 |
-| 3. Extraction Pipeline | 2/3 | In progress | - |
+| 3. Extraction Pipeline | 3/3 | Complete | 2026-05-17 |
 | 4. Memory Reconciliation & Curation | 0/3 | Not started | - |
 | 5. Dashboard & Orchestration View | 0/4 | Not started | - |
 | 6. Architecture Diagrams & Incremental Scanning | 0/3 | Not started | - |
