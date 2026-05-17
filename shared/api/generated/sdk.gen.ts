@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
+import type { CreateScanData, CreateScanErrors, CreateScanResponses, GetArtifactCountsData, GetArtifactCountsErrors, GetArtifactCountsResponses, GetMemoryDetailData, GetMemoryDetailErrors, GetMemoryDetailResponses, GetScanSnapshotData, GetScanSnapshotErrors, GetScanSnapshotResponses, ListMemoriesData, ListMemoriesErrors, ListMemoriesResponses, ListSessionRepositoriesData, ListSessionRepositoriesErrors, ListSessionRepositoriesResponses, LivenessProbeData, LivenessProbeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, ProbeRepositoryData, ProbeRepositoryErrors, ProbeRepositoryResponses, ReadinessProbeData, ReadinessProbeResponses, RetryFailedScanData, RetryFailedScanErrors, RetryFailedScanResponses, StartOAuthData, StartOAuthErrors, StartOAuthResponses, StreamScanEventsData, StreamScanEventsErrors, StreamScanEventsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -39,6 +39,20 @@ export const startOAuth = <ThrowOnError extends boolean = false>(options: Option
  * and redirects back to the app with the repo URL pre-filled.
  */
 export const oauthCallback = <ThrowOnError extends boolean = false>(options: Options<OauthCallbackData, ThrowOnError>) => (options.client ?? client).get<OauthCallbackResponses, OauthCallbackErrors, ThrowOnError>({ url: '/api/v1/auth/{provider}/callback', ...options });
+
+/**
+ * List Memories
+ *
+ * List memories for a scan, joined with ExtractionRun to expose agent_type.
+ */
+export const listMemories = <ThrowOnError extends boolean = false>(options: Options<ListMemoriesData, ThrowOnError>) => (options.client ?? client).get<ListMemoriesResponses, ListMemoriesErrors, ThrowOnError>({ url: '/api/v1/memories', ...options });
+
+/**
+ * Get Memory Detail
+ *
+ * Return full memory detail including evidence spans and provenance.
+ */
+export const getMemoryDetail = <ThrowOnError extends boolean = false>(options: Options<GetMemoryDetailData, ThrowOnError>) => (options.client ?? client).get<GetMemoryDetailResponses, GetMemoryDetailErrors, ThrowOnError>({ url: '/api/v1/memories/{memory_id}', ...options });
 
 /**
  * List Session Repositories Endpoint

@@ -19,6 +19,34 @@ export type ArtifactCountsRead = {
 };
 
 /**
+ * EvidenceSpanRead
+ *
+ * A single evidence span linking a memory to its source artifact.
+ */
+export type EvidenceSpanRead = {
+    /**
+     * Artifact Id
+     */
+    artifact_id: string;
+    /**
+     * Field Path
+     */
+    field_path: string;
+    /**
+     * Start Offset
+     */
+    start_offset: number;
+    /**
+     * End Offset
+     */
+    end_offset: number;
+    /**
+     * Snippet
+     */
+    snippet: string;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -36,6 +64,122 @@ export type HealthStatus = {
      * Status
      */
     status: string;
+};
+
+/**
+ * MemoryDetailRead
+ *
+ * Full DTO for the memory detail endpoint with evidence spans and provenance.
+ */
+export type MemoryDetailRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Memory Type
+     */
+    memory_type: string;
+    /**
+     * Subtype
+     */
+    subtype: string | null;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Confidence Level
+     */
+    confidence_level: string;
+    /**
+     * Agent Type
+     */
+    agent_type: string;
+    /**
+     * Confidence Reasoning
+     */
+    confidence_reasoning: string;
+    /**
+     * Rationale
+     */
+    rationale: string;
+    /**
+     * Evidence Spans
+     */
+    evidence_spans: Array<EvidenceSpanRead>;
+    /**
+     * Source Artifact Ids
+     */
+    source_artifact_ids: Array<string>;
+    /**
+     * Extraction Run Id
+     */
+    extraction_run_id: string;
+    /**
+     * Scan Id
+     */
+    scan_id: string;
+    /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * MemoryRead
+ *
+ * Summary DTO for the memory list endpoint.
+ */
+export type MemoryRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Memory Type
+     */
+    memory_type: string;
+    /**
+     * Subtype
+     */
+    subtype: string | null;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Confidence Level
+     */
+    confidence_level: string;
+    /**
+     * Agent Type
+     */
+    agent_type: string;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -314,6 +458,82 @@ export type OauthCallbackResponses = {
      */
     200: unknown;
 };
+
+export type ListMemoriesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Scan Id
+         *
+         * Filter memories by scan ID
+         */
+        scan_id: string;
+        /**
+         * Confidence Level
+         *
+         * Filter by confidence level (high, medium, low)
+         */
+        confidence_level?: string | null;
+        /**
+         * Memory Type
+         *
+         * Filter by memory type
+         */
+        memory_type?: string | null;
+    };
+    url: '/api/v1/memories';
+};
+
+export type ListMemoriesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMemoriesError = ListMemoriesErrors[keyof ListMemoriesErrors];
+
+export type ListMemoriesResponses = {
+    /**
+     * Response Listmemories
+     *
+     * Successful Response
+     */
+    200: Array<MemoryRead>;
+};
+
+export type ListMemoriesResponse = ListMemoriesResponses[keyof ListMemoriesResponses];
+
+export type GetMemoryDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Memory Id
+         */
+        memory_id: string;
+    };
+    query?: never;
+    url: '/api/v1/memories/{memory_id}';
+};
+
+export type GetMemoryDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetMemoryDetailError = GetMemoryDetailErrors[keyof GetMemoryDetailErrors];
+
+export type GetMemoryDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: MemoryDetailRead;
+};
+
+export type GetMemoryDetailResponse = GetMemoryDetailResponses[keyof GetMemoryDetailResponses];
 
 export type ListSessionRepositoriesData = {
     body?: never;
