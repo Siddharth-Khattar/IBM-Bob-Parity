@@ -9,9 +9,10 @@ import logging
 import uuid
 from typing import TYPE_CHECKING
 
+from app.db.models.memory_source_artifact import MemorySourceArtifact
 from app.db.models.memory import ConfidenceLevel, Memory, MemoryStatus
 from app.db.models.source_artifact import FetchStatus
-from app.extraction.schemas import ExtractedMemory
+from app.extraction.schemas import EvidenceSpan, ExtractedMemory
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -50,6 +51,30 @@ def validate_source_health(
         if artifact.fetch_status == FetchStatus.OK and artifact.content_hash:
             return True
     return False
+
+
+def _healthy_evidence_spans(
+    evidence_spans: list[EvidenceSpan],
+    db_artifacts: dict[str, SourceArtifact],
+) -> list[EvidenceSpan]:
+    """Return evidence spans that point to existing, healthy source artifacts."""
+    healthy_spans: list[EvidenceSpan] = []
+    seen_links: set[tuple[str, str, int, int]] = set()
+
+    for span in evidence_spans:
+        artifact = db_artifacts.get(span.artifact_id)
+        if artifact is None:
+            continue
+        if artifact.fetch_status != FetchStatus.OK or not artifact.content_hash:
+            continue
+
+        link_key = (span.artifact_id, span.field_path, span.start_offset, span.end_offset)
+        if link_key in seen_links:
+            continue
+        seen_links.add(link_key)
+        healthy_spans.append(span)
+
+    return healthy_spans
 
 
 def enforce_confidence_rules(memory: ExtractedMemory) -> ConfidenceLevel:
@@ -108,10 +133,9 @@ async def merge_and_persist(
                 continue
             seen_hashes.add(content_hash)
 
-            # Source health validation (used for logging only; activation deferred to reconciler)
-            referenced_artifact_ids = [span.artifact_id for span in extracted.evidence_spans]
-            health_ok = validate_source_health(referenced_artifact_ids, artifact_map)
-            if not health_ok:
+            healthy_spans = _healthy_evidence_spans(extracted.evidence_spans, artifact_map)
+            healthy_source_artifact_ids = sorted({span.artifact_id for span in healthy_spans})
+            if not healthy_source_artifact_ids:
                 logger.debug(
                     "Memory '%s' has no healthy source artifacts; will remain CANDIDATE",
                     extracted.title,
@@ -129,6 +153,7 @@ async def merge_and_persist(
             # Build payload JSONB with evidence and rationale
             payload = {
                 "evidence_spans": [span.model_dump() for span in extracted.evidence_spans],
+                "source_artifact_ids": healthy_source_artifact_ids,
                 "rationale": extracted.rationale,
                 "confidence_reasoning": extracted.confidence_reasoning,
             }
@@ -148,6 +173,19 @@ async def merge_and_persist(
                 evidence_text=evidence_text or None,
             )
             db.add(memory)
+            await db.flush()
+
+            for span in healthy_spans:
+                db.add(
+                    MemorySourceArtifact(
+                        memory_id=memory.id,
+                        source_artifact_id=uuid.UUID(span.artifact_id),
+                        field_path=span.field_path,
+                        start_offset=span.start_offset,
+                        end_offset=span.end_offset,
+                        snippet=span.snippet,
+                    )
+                )
             persisted.append(memory)
 
     logger.info(

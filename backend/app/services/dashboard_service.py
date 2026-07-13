@@ -12,6 +12,7 @@ from sqlalchemy import case, func, select
 
 from app.db.models.extraction_run import ExtractionRun
 from app.db.models.memory import Memory
+from app.db.models.memory_source_artifact import MemorySourceArtifact
 from app.db.models.scan import Scan
 from app.db.models.source_artifact import SourceArtifact
 from app.logging import get_logger
@@ -184,10 +185,13 @@ async def list_repo_memories(
     if date_to:
         stmt = stmt.where(Memory.created_at <= datetime.fromisoformat(date_to))
 
-    # source_type: filter by matching scan's source_type through ExtractionRun.agent_type heuristic
-    # Since memories don't store source_type directly, filter by agent_type as proxy
     if source_type:
-        stmt = stmt.where(ExtractionRun.agent_type == source_type)
+        stmt = (
+            stmt.join(MemorySourceArtifact, MemorySourceArtifact.memory_id == Memory.id)
+            .join(SourceArtifact, SourceArtifact.id == MemorySourceArtifact.source_artifact_id)
+            .where(SourceArtifact.source_type == source_type)
+            .distinct()
+        )
 
     # scope: search within payload JSONB for scope patterns
     if scope:

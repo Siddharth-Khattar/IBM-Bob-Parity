@@ -132,10 +132,11 @@ async def activate_survivors(
     scan_id: uuid.UUID,
     db: AsyncSession,
 ) -> int:
-    """Promote remaining CANDIDATE memories in this scan to ACTIVE status.
+    """Promote remaining CANDIDATE memories with healthy source links to ACTIVE status.
 
-    Called after reconciliation so only non-duplicate, non-dismissed memories become active.
-    Returns the count of activated memories.
+    Called after reconciliation so only non-duplicate, non-dismissed memories with at
+    least one currently healthy referenced artifact become active. Candidate memories
+    without healthy provenance remain CANDIDATE for review.
     """
     raw_result = await db.execute(
         text(
@@ -143,12 +144,22 @@ async def activate_survivors(
             UPDATE memories
             SET status = :active_status
             WHERE scan_id = :scan_id AND status = :candidate_status
+              AND EXISTS (
+                  SELECT 1
+                  FROM memory_source_artifacts msa
+                  JOIN source_artifacts sa ON sa.id = msa.source_artifact_id
+                  WHERE msa.memory_id = memories.id
+                    AND sa.fetch_status = :healthy_status
+                    AND sa.content_hash IS NOT NULL
+                    AND sa.content_hash != ''
+              )
             """
         ),
         {
             "active_status": MemoryStatus.ACTIVE,
             "scan_id": scan_id,
             "candidate_status": MemoryStatus.CANDIDATE,
+            "healthy_status": "ok",
         },
     )
     cursor_result = cast(CursorResult[tuple[()]], raw_result)
